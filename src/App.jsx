@@ -1,7 +1,9 @@
+import HomePage from "./landing_pages/home/HomePage.jsx";
+
 function App(){
   return (
     <>
-      <h1>Zerodha</h1>
+      <HomePage/>
     </>
   );
 }
