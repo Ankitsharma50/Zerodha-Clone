@@ -1,10 +1,15 @@
+import { Routes, Route } from "react-router-dom";
 import HomePage from "./landing_pages/home/HomePage.jsx";
-
-function App(){
+import AboutPage from "./landing_pages/about/AboutPage.jsx";
+import ProductPage from "./landing_pages/product/ProductPage.jsx";
+function App() {
   return (
-    <>
-      <HomePage/>
-    </>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/products" element={<ProductPage />} />
+    </Routes>
   );
 }
+
 export default App;
