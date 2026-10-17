@@ -30,8 +30,8 @@ function Footer() {
             </div>
 
             <div className="flex flex-row justify-start items-center space-x-4">
-              <a href="https://play.google.com/store/apps/details?id=com.zerodha.kite3&hl=en_IN"><img src="/assets/googlePlayBadge.svg" alt="playstore_img" /></a>
-              <a href="https://apps.apple.com/in/app/zerodha-kite-trade-invest/id1449453802"><img src="/assets/appstoreBadge.svg" alt="applestore_img" /></a>
+              <a href="https://play.google.com/store/apps/details?id=com.zerodha.kite3&hl=en_IN"><img src="/assets/googlePlayBadge.svg" alt="playstore_img" className="hover:opacity-85"/></a>
+              <a href="https://apps.apple.com/in/app/zerodha-kite-trade-invest/id1449453802"><img src="/assets/appstoreBadge.svg" alt="applestore_img" className="hover:opacity-85"/></a>
             </div>
           </div>
 
