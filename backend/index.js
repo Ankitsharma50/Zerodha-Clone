@@ -1,11 +1,14 @@
 import express from "express";
 import dotenv from "dotenv";
 import mongoose, { mongo } from "mongoose";
+import bodyParser from "body-parser";
+import cors from "cors";
+
 
 import { HoldingsModel } from "./models/HoldingsModel.js";
 import { OrdersModel } from "./models/OrdersModel.js";
 import { PositionsModel } from "./models/PositionsModel.js";
-import { watchlist, holdings, positions } from "../dashboard/src/data/data.js";
+import { holdings, positions } from "../dashboard/src/data/data.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 8080;
@@ -13,8 +16,11 @@ const dbUrl = process.env.MONGO_URL;
 
 const app = express();
 
+app.use(bodyParser.json());
+app.use(cors());
+
 /* app.get("/setup/dummydata", async (req, res) => {
-    console.log(typeof (watchlist), typeof (holdings), typeof (positions));
+    console.log(typeof (holdings), typeof (positions));
     try {
         const result1 = await HoldingsModel.insertMany(holdings);
         const result2 = await PositionsModel.insertMany(positions);
