@@ -27,7 +27,7 @@ function WatchListItem({ stock }) {
                 <span className="price">{stock.price}</span>
             </div>
         </div>
-        {showWatchListActions && <WatchListActions uid={stock.name}/>}
+        {showWatchListActions && <WatchListActions stock={stock} />}
     </li>
   );
 }

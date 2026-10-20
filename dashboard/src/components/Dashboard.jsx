@@ -1,33 +1,34 @@
 import { Route, Routes } from "react-router-dom";
-
 import Apps from "./Apps";
 import Funds from "./Funds";
 import Holdings from "./Holdings";
 import Orders from "./Orders";
 import Positions from "./Positions";
 import Summary from "./Summary";
-import WatchList from "./WatchList"; // Import this when you have it
+import WatchList from "./WatchList";
+import { OrderProvider } from "./OrderContext";
+import OrderWindow from "./OrderWindow";
 
 const Dashboard = () => {
   return (
-    <div className="dashboard-container">
-      
-      {/* Temporarily commenting these out so the app doesn't crash: */}
-      {/* <GeneralContextProvider>
+    <OrderProvider>
+      <div className="dashboard-container">
+        {/* WatchList can now access the context to trigger the pop-up by wrapping the whole dashboard-container in OrderProvider*/}
         <WatchList />
-      </GeneralContextProvider> */}
-      <WatchList />
-      <div className="content">
-        <Routes>
-          <Route exact path="/" element={<Summary />} />
-          <Route path="/orders" element={<Orders />} />
-          <Route path="/holdings" element={<Holdings />} />
-          <Route path="/positions" element={<Positions />} />
-          <Route path="/funds" element={<Funds />} />
-          <Route path="/apps" element={<Apps />} />
-        </Routes>
+        <div className="content">
+          <Routes>
+            <Route exact path="/" element={<Summary />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/holdings" element={<Holdings />} />
+            <Route path="/positions" element={<Positions />} />
+            <Route path="/funds" element={<Funds />} />
+            <Route path="/apps" element={<Apps />} />
+          </Routes>
+        </div>
       </div>
-    </div>
+      {/*Render the pop-up at the bottom. It will remain invisible until isOpen becomes true in the context. */}
+      <OrderWindow />
+    </OrderProvider>
   );
 };
 
