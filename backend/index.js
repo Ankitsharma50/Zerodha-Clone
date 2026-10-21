@@ -43,6 +43,60 @@ app.get("/allPositions", async (req, res) => {
     res.json(PositionsData);
 });
 
+app.post("/neworder/buy", async (req, res) => {
+    try {
+        const data = req.body;
+        const newOrder = new OrdersModel({
+            name: data.name,
+            qty: data.qty,
+            price: data.price,
+            mode: data.mode,
+        });
+        console.log("data received successfully.", { ...data });
+        const savedOrder = await newOrder.save();
+        console.log("Order saved successfully.");
+        res.status(201).json({
+            success: true,
+            message: "Buy order placed successfully.",
+            data: savedOrder
+        });
+    } catch (err) {
+        console.error("Error in saving order.\n", err)
+        res.status(500).json({
+            success: false,
+            message: "Failed to place buy order. Please try again.",
+            error: err.message
+        });
+    }
+});
+
+app.post("/neworder/sell", async (req, res) => {
+    try {
+        const data = req.body;
+        const newOrder = new OrdersModel({
+            name: data.name,
+            qty: data.qty,
+            price: data.price,
+            mode: data.mode,
+        });
+        console.log("data received successfully.", { ...data });
+        const savedOrder = await newOrder.save();
+        console.log("Order saved successfully.");
+        res.status(201).json({
+            success: true,
+            message: "Sell order placed successfully.",
+            data: savedOrder
+        });
+    } catch (err) {
+        console.error("Error in saving order.\n", err)
+        res.status(500).json({
+            success: false,
+            message: "Failed to place sell order. Please try again.",
+            error: err.message
+        });
+    }
+});
+
 app.listen(PORT, () => {
     console.log("App is listening on port 8080");
     mongoose.connect(dbUrl)
