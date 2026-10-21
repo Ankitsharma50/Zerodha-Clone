@@ -1,9 +1,10 @@
-import { useRef, useContext } from "react";
+import { useRef, useContext, useState, useEffect } from "react";
 import Draggable from "react-draggable";
 import { OrderContext } from "./OrderContext";
 import { styled } from "@mui/material/styles";
 import Switch from "@mui/material/Switch";
-import { red } from "@mui/material/colors";
+import axios from "axios";
+import toast, {Toaster} from "react-hot-toast";
 
 const BuySellSwitch = styled(Switch)(({ theme }) => ({
   width: 40,
@@ -50,17 +51,57 @@ const BuySellSwitch = styled(Switch)(({ theme }) => ({
 }));
 
 export default function OrderWindow() {
+  
   const nodeRef = useRef(null);
-  const { isOpen, closeOrderWindow, setOrderType, selectedStock, orderType } =
-    useContext(OrderContext);
-  if (!isOpen || !selectedStock) return null;
+  const { isOpen, closeOrderWindow, setOrderType, selectedStock, orderType } = useContext(OrderContext);
+  const [price, setPrice] = useState(selectedStock?.price || 0);
+  const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    if (selectedStock) {
+      setPrice(selectedStock.price);
+      setQty(1);
+    }
+  }, [selectedStock]);
+
+  if (!isOpen || !selectedStock){ 
+    return null;
+  }
 
   const isBuy = orderType === "BUY";
   const themeColor = isBuy ? "bg-[#4184f3]" : "bg-[#ff5722]";
+  
   const handleSwitchToggle = () => {
     const newOrderType = isBuy ? "SELL" : "BUY";
     setOrderType(newOrderType);
   };
+
+  const handleOrderClick = async (evt) => {
+    
+    evt.preventDefault();
+    const buyData = {
+      name: selectedStock.name,
+      qty: Number(qty),
+      price: Number(price),
+      mode: orderType,
+    };
+
+    const loadingToast = toast.loading(`Placing ${orderType} order...`);
+    
+    try {
+      const endPoint = orderType === "BUY" ? "buy" : "sell";
+      const response = await axios.post(`http://localhost:8080/neworder/${endPoint}`, buyData);
+      toast.dismiss(loadingToast);
+      closeOrderWindow();
+      toast.success(response.data.message || `${orderType} order placed successfully`);
+    } catch (err) {
+      toast.dismiss(loadingToast);
+      const errorMessage = err.response?.data?.message || "Something went wrong!";
+      toast.error(errorMessage);
+      console.error("Trade Failed:\n", err);
+    }
+  };
+  
   return (
     <Draggable
       nodeRef={nodeRef}
@@ -72,64 +113,75 @@ export default function OrderWindow() {
         ref={nodeRef}
         className="fixed top-0 left-0 z-50 w-full max-w-sm md:max-w-lg border-[0.5px] border-[#bbb] bg-white rounded-md shadow-lg overflow-hidden font-sans"
       >
-        <div
-          className={`drag-header w-full px-4 py-3 ${themeColor} text-white cursor-move flex justify-between`}
-        >
-          <p className="font-medium uppercase tracking-wide text-lg select-none">
-            {orderType} {selectedStock.name}
-          </p>
-          <div>
-            <BuySellSwitch onChange={handleSwitchToggle} />
-          </div>
-        </div>
-
-        <div className="flex gap-4 p-4">
-          <div className="flex-1 md:flex-none flex flex-col justify-center items-start">
-            <label
-              htmlFor="qty"
-              className="mb-1.5 text-xs text-[#424242] md:text-sm"
-            >
-              Qty.
-            </label>
-            <input
-              type="number"
-              id="qty"
-              placeholder="1"
-              defaultValue="1"
-              className="w-full px-3 py-2 border border-[#bbb] rounded-sm text-base text-[#424242] outline-none focus:border-[#4184f3] transition-colors md:w-[150px] md:h-[50px] md:px-[15px] md:py-[20px] md:text-xl"
-            />
-          </div>
-
-          <div className="flex-1 md:flex-none flex flex-col justify-center items-start">
-            <label
-              htmlFor="price"
-              className="mb-1.5 text-xs text-[#424242] md:text-sm"
-            >
-              Price ( ₹ )
-            </label>
-            <input
-              type="number"
-              id="price"
-              defaultValue={selectedStock.price}
-              step="0.05"
-              className="w-full px-3 py-2 border border-[#bbb] rounded-sm text-base text-[#424242] outline-none focus:border-[#4184f3] transition-colors md:w-[150px] md:h-[50px] md:px-[15px] md:py-[20px] md:text-xl"
-            />
-          </div>
-        </div>
-
-        <div className="w-full flex flex-col md:flex-row md:justify-end gap-3 p-4 bg-[#f9f9f9] border-t border-[#eee]">
-          <button
-            className={`w-full md:w-[100px] py-2.5 ${themeColor} text-white rounded-sm font-medium text-base hover:opacity-85 transition-colors`}
+        <form onSubmit={handleOrderClick}>
+          <div
+            className={`drag-header w-full px-4 py-3 ${themeColor} text-white cursor-move flex justify-between`}
           >
-            {orderType}
-          </button>
-          <button
-            onClick={closeOrderWindow}
-            className="w-full md:w-[100px] py-2.5 bg-white border border-[#bbb] text-[#424242] rounded-sm font-medium text-base hover:bg-[#9b9b9b] hover:text-white transition-colors"
-          >
-            Cancel
-          </button>
-        </div>
+            <p className="font-medium uppercase tracking-wide text-lg select-none">
+              {orderType} {selectedStock.name}
+            </p>
+            <div>
+              <BuySellSwitch onChange={handleSwitchToggle} />
+            </div>
+          </div>
+
+          <div className="flex gap-4 p-4">
+            <div className="flex-1 md:flex-none flex flex-col justify-center items-start">
+              <label
+                htmlFor="qty"
+                className="mb-1.5 text-xs text-[#424242] md:text-sm"
+              >
+                Qty.
+              </label>
+              <input
+                name="qty"
+                type="number"
+                id="qty"
+                value={qty}
+                min="1"
+                className="w-full px-3 py-2 border border-[#bbb] rounded-sm text-base text-[#424242] outline-none focus:border-[#4184f3] transition-colors md:w-[150px] md:h-[50px] md:px-[15px] md:py-[20px] md:text-xl"
+                onChange={(evt) => {
+                  setQty(evt.target.value);
+                }}
+              />
+            </div>
+
+            <div className="flex-1 md:flex-none flex flex-col justify-center items-start">
+              <label
+                htmlFor="price"
+                className="mb-1.5 text-xs text-[#424242] md:text-sm"
+              >
+                Price ( ₹ )
+              </label>
+              <input
+                name="price"
+                type="number"
+                id="price"
+                value={price}
+                step="0.05"
+                className="w-full px-3 py-2 border border-[#bbb] rounded-sm text-base text-[#424242] outline-none focus:border-[#4184f3] transition-colors md:w-[150px] md:h-[50px] md:px-[15px] md:py-[20px] md:text-xl"
+                onChange={(evt) => {
+                  setPrice(evt.target.value);
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="w-full flex flex-col md:flex-row md:justify-end gap-3 p-4 bg-[#f9f9f9] border-t border-[#eee]">
+            <button
+              className={`w-full md:w-[100px] py-2.5 ${themeColor} text-white rounded-sm font-medium text-base hover:opacity-85 transition-colors`}
+              type="submit"
+            >
+              {orderType}
+            </button>
+            <button
+              onClick={closeOrderWindow}
+              className="w-full md:w-[100px] py-2.5 bg-white border border-[#bbb] text-[#424242] rounded-sm font-medium text-base hover:bg-[#9b9b9b] hover:text-white transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       </div>
     </Draggable>
   );

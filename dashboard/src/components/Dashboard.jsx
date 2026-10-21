@@ -8,6 +8,7 @@ import Summary from "./Summary";
 import WatchList from "./WatchList";
 import { OrderProvider } from "./OrderContext";
 import OrderWindow from "./OrderWindow";
+import { Toaster } from "react-hot-toast";
 
 const Dashboard = () => {
   return (
@@ -26,8 +27,10 @@ const Dashboard = () => {
           </Routes>
         </div>
       </div>
-      {/*Render the pop-up at the bottom. It will remain invisible until isOpen becomes true in the context. */}
+      {/*Render the order window pop-up at the dashboard. It will remain invisible until isOpen becomes true in the context. */}
       <OrderWindow />
+      {/*Toaster window Which notifies whenever an order is placed.*/}
+      <Toaster position="bottom-center" reverseOrder={false} />
     </OrderProvider>
   );
 };
