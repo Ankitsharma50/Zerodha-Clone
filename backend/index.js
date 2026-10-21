@@ -43,6 +43,11 @@ app.get("/allPositions", async (req, res) => {
     res.json(PositionsData);
 });
 
+app.get("/allOrders", async (req, res) => {
+    const ordersData = await OrdersModel.find({});
+    res.json(ordersData);
+});
+
 app.post("/neworder/buy", async (req, res) => {
     try {
         const data = req.body;

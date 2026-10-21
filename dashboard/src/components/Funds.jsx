@@ -8,6 +8,7 @@ const Funds = () => {
           Instant, zero-cost fund transfers with&nbsp;
           <img
             src="/assets/UPI.svg"
+            alt="UPI"
             className="h-[20px] w-[32px] py-[2px] inline"
           ></img>
         </p>
