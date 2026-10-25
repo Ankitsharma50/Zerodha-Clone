@@ -4,7 +4,7 @@ import AboutPage from "./landing_pages/about/AboutPage.jsx";
 import ProductPage from "./landing_pages/product/ProductPage.jsx";
 import PricingPage from "./landing_pages/pricing/PricingPage.jsx";
 import SupportPage from "./landing_pages/support/SupportPage.jsx";
-
+import SignupPage from "./landing_pages/signup/SignupPage.jsx";
 function App() {
   return (
     <Routes>
@@ -13,6 +13,7 @@ function App() {
       <Route path="/products" element={<ProductPage />} />
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/support" element={<SupportPage/>}/>
+      <Route path="/signup" element={<SignupPage/>} />
     </Routes>
   );
 }
