@@ -1,12 +1,23 @@
 import { useState } from "react";
+import axios from "axios";
 
 function Hero() {
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
+  const [username, setUsername] = useState("");
 
   const handleUserSignup = (e) => {
     e.preventDefault();
-    console.log("Registering with:", userEmail);
+    try {
+      const response = axios.post("http://localhost:8080/signup", {
+        email: userEmail,
+        username: username,
+        password: userPassword,
+      });
+      console.log(response);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (
@@ -45,16 +56,23 @@ function Hero() {
                 placeholder="Enter your email"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
-                className="w-full h-[50px] py-[10px] px-[15px] text-lg border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
+                className="w-full h-[50px] py-[10px] px-[15px] text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
                 required
               />
-
+              <input
+                type="text"
+                placeholder="Enter your username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full h-[50px] py-[10px] px-[15px] text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
+                required
+              />
               <input
                 type="password"
                 placeholder="Enter your password"
                 value={userPassword}
                 onChange={(e) => setUserPassword(e.target.value)}
-                className="w-full h-[50px] py-[10px] px-[15px] text-lg border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
+                className="w-full h-[50px] py-[10px] px-[15px] text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
                 required
               />
             </div>
