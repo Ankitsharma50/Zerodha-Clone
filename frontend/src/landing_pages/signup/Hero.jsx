@@ -1,27 +1,61 @@
 import { useState } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function Hero() {
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
   const [username, setUsername] = useState("");
 
-  const handleUserSignup = (e) => {
+  const handleUserSignup = async (e) => {
     e.preventDefault();
     try {
-      const response = axios.post("http://localhost:8080/signup", {
+      // 1. Register the user
+      await axios.post("http://localhost:8080/signup", {
         email: userEmail,
         username: username,
         password: userPassword,
       });
-      console.log(response);
+
+      // 2. Automatically log them in to get the JWT token
+      const loginResponse = await axios.post("http://localhost:8080/login", {
+        username: username,
+        password: userPassword,
+      });
+
+      const token = loginResponse.data.token;
+      const loggedInUsername = loginResponse.data.user.username;
+      const loggedInEmail = loginResponse.data.user.email;
+
+      // 3. Save to frontend's local storage
+      localStorage.setItem("token", token);
+      localStorage.setItem("username", loggedInUsername);
+      localStorage.setItem("email", loggedInEmail);
+
+      // 4. Fire success flash message
+      toast.success("Registration successful! Redirecting to dashboard...");
+
+      // 5. Wait 1.5 seconds, then send them to the dashboard with the token
+      setTimeout(() => {
+        window.location.href = `http://localhost:5174/?token=${token}&username=${loggedInUsername}&email=${loggedInEmail}`;
+      }, 1500);
     } catch (err) {
+      toast.error(
+        err.response?.data?.message || "Registration failed. Please try again.",
+      );
+      setUserEmail("");
+      setUsername("");
+      setUserPassword("");
       console.error(err);
     }
   };
 
   return (
     <div>
+      <ToastContainer position="top-center" autoClose={5000}/>
+
       <div className="w-full mt-[100px] mb-[50px] py-[20px] text-center">
         <h1 className="text-3xl text-[#424242] font-medium mb-[10px]">
           Open a free demat and trading account online
@@ -85,12 +119,28 @@ function Hero() {
             </button>
 
             <p className="text-xs text-[#9b9b9b] w-[75%] mt-[25px]">
+              If you are already registered,{" "}
+              <Link
+                to="/login"
+                className="italic text-sm text-[#387ed1] hover:text-[#2067b5] hover:underline"
+              >
+                click here to login
+              </Link>
+            </p>
+
+            <p className="text-xs text-[#9b9b9b] w-[75%] mt-[25px]">
               By proceeding, you agree to the Zerodha{" "}
-              <a href="/terms" className="text-[#387ed1] hover:text-[#2067b5]">
+              <a
+                href="/terms"
+                className="text-[#387ed1] hover:text-[#2067b5] hover:underline"
+              >
                 terms
               </a>{" "}
               &{" "}
-              <a href="/policy" className="text-[#387ed1] hover:text-[#2067b5]">
+              <a
+                href="/policy"
+                className="text-[#387ed1] hover:text-[#2067b5] hover:underline"
+              >
                 privacy policy
               </a>
             </p>

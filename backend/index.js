@@ -12,6 +12,7 @@ import { OrdersModel } from "./models/OrdersModel.js";
 import { PositionsModel } from "./models/PositionsModel.js";
 import { UsersModel } from "./models/UsersModel.js";
 import { holdings, positions } from "../dashboard/src/data/data.js";
+import { verifyToken } from "./middlewares/AuthMiddleware.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 8080;
@@ -65,22 +66,22 @@ passport.use(new LocalStrategy(async (loginInput, password, done) => {
 });
 */
 
-app.get("/allHoldings", async (req, res) => {
+app.get("/allHoldings", verifyToken, async (req, res) => {
     const holdingsData = await HoldingsModel.find({});
     res.json(holdingsData);
 });
 
-app.get("/allPositions", async (req, res) => {
+app.get("/allPositions", verifyToken, async (req, res) => {
     const PositionsData = await PositionsModel.find({});
     res.json(PositionsData);
 });
 
-app.get("/allOrders", async (req, res) => {
+app.get("/allOrders", verifyToken, async (req, res) => {
     const ordersData = await OrdersModel.find({});
     res.json(ordersData);
 });
 
-app.post("/neworder/buy", async (req, res) => {
+app.post("/neworder/buy", verifyToken, async (req, res) => {
     try {
         const data = req.body;
         const newOrder = new OrdersModel({
@@ -107,7 +108,7 @@ app.post("/neworder/buy", async (req, res) => {
     }
 });
 
-app.post("/neworder/sell", async (req, res) => {
+app.post("/neworder/sell", verifyToken, async (req, res) => {
     try {
         const data = req.body;
         const newOrder = new OrdersModel({
@@ -149,11 +150,27 @@ app.post("/signup", async (req, res) => {
             user: registeredUser
         });
     } catch (err) {
+        //Check for MongoDB duplicate key error (Email)
+        if (err.code === 11000) {
+            const field = Object.keys(err.keyValue)[0]; // Will be 'email' or 'username'
+            return res.status(409).json({
+                success: false,
+                message: `An account with this ${field} already exists.`
+            });
+        }
+        //Check for Passport's duplicate username error
+        if (err.name === "UserExistsError") {
+            return res.status(409).json({
+                success: false,
+                message: "An account with this username already exists."
+            });
+        }
+        //Generic fallback error
         res.status(500).json({
             success: false,
-            error: err,
-            message: err.message,
-        })
+            message: "Registration failed. Please try again.",
+            error: err.message,
+        });
     }
 });
 
