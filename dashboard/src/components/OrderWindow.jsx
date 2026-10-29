@@ -3,7 +3,7 @@ import Draggable from "react-draggable";
 import { OrderContext } from "./OrderContext";
 import { styled } from "@mui/material/styles";
 import Switch from "@mui/material/Switch";
-import axios from "axios";
+import axiosInstance from "../axiosInstance.js";
 import toast, {Toaster} from "react-hot-toast";
 
 const BuySellSwitch = styled(Switch)(({ theme }) => ({
@@ -90,7 +90,7 @@ export default function OrderWindow() {
     
     try {
       const endPoint = orderType === "BUY" ? "buy" : "sell";
-      const response = await axios.post(`http://localhost:8080/neworder/${endPoint}`, buyData);
+      const response = await axiosInstance.post(`/neworder/${endPoint}`, buyData);
       toast.dismiss(loadingToast);
       closeOrderWindow();
       toast.success(response.data.message || `${orderType} order placed successfully`);

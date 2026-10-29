@@ -1,11 +1,11 @@
-import axios from "axios";
+import axiosInstance from "../axiosInstance.js";
 import { useState, useEffect } from "react";
 
 const Orders = () => {
   const [allOrders, setAllOrders] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:8080/allOrders")
+    axiosInstance.get("/allOrders") // The interceptor will add the baseURL : "http://localhost:8080/"
       .then((response) => {
         setAllOrders(response.data);
       })

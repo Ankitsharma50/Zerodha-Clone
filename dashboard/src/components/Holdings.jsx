@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import axiosInstance from "../axiosInstance.js";
 import { VerticalHoldingsChart } from "./VerticalHoldingsChart.jsx";
 
 const Holdings = () => {
@@ -7,8 +7,8 @@ const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:8080/allHoldings")
+    axiosInstance
+      .get("/allHoldings") // The interceptor will add the baseURL : "http://localhost:8080/"
       .then((response) => {
         setAllHoldings(response.data);
       })

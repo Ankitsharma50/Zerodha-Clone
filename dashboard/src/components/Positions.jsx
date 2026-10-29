@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import axiosInstance from "../axiosInstance.js";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:8080/allPositions")
+    axiosInstance
+      .get("/allPositions")
       .then((response) => {
         setAllPositions(response.data);
       })

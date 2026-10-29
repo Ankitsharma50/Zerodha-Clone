@@ -181,7 +181,7 @@ app.post("/login", passport.authenticate("local", { session: false }), (req, res
             process.env.TOKEN_SECRET,
             { expiresIn: "1d" }
         );
-
+        console.log(token);
         res.status(200).json({
             success: true,
             message: "Login successful",
