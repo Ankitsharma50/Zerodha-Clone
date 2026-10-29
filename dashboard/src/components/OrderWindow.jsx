@@ -53,7 +53,7 @@ const BuySellSwitch = styled(Switch)(({ theme }) => ({
 export default function OrderWindow() {
   
   const nodeRef = useRef(null);
-  const { isOpen, closeOrderWindow, setOrderType, selectedStock, orderType } = useContext(OrderContext);
+  const { isOpen, closeOrderWindow, setOrderType, selectedStock, orderType, triggerRefresh } = useContext(OrderContext);
   const [price, setPrice] = useState(selectedStock?.price || 0);
   const [qty, setQty] = useState(1);
 
@@ -94,6 +94,7 @@ export default function OrderWindow() {
       toast.dismiss(loadingToast);
       closeOrderWindow();
       toast.success(response.data.message || `${orderType} order placed successfully`);
+      triggerRefresh();
     } catch (err) {
       toast.dismiss(loadingToast);
       const errorMessage = err.response?.data?.message || "Something went wrong!";

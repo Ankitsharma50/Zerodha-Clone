@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import axiosInstance from "../axiosInstance.js";
 import { VerticalHoldingsChart } from "./VerticalHoldingsChart.jsx";
+import { OrderContext } from "./OrderContext.jsx";
 
 const Holdings = () => {
   
   const [allHoldings, setAllHoldings] = useState([]);
+  const { refreshKey } = useContext(OrderContext);
 
   useEffect(() => {
     axiosInstance
@@ -16,7 +18,30 @@ const Holdings = () => {
       .finally(() => {
         console.log("Request completed");
       });
-  }, []);
+  }, [refreshKey]);
+
+  /* Calculate Total Investment (Avg Cost * Qty) */
+  const totalInvestment = allHoldings.reduce((accumulator, stock) => {
+    return accumulator + (stock.avg * stock.qty);
+  }, 0); // 0 is the starting value
+
+  /* Calculate Current Value (Current Price * Qty) */
+  const currentValue = allHoldings.reduce((accumulator, stock) => {
+    return accumulator + (stock.price * stock.qty);
+  }, 0);
+
+  /* Calculate P&L and Percentage */
+  const totalPnL = currentValue - totalInvestment;
+  const pnlPercentage = totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
+  
+  /* Determine CSS class for green/red text */
+  const pnlClass = totalPnL >= 0 ? "profit" : "loss";
+  const pnlSign = totalPnL >= 0 ? "+" : "";
+
+  /* Optional: A quick helper function to format numbers with Indian commas (₹ 1,00,000.00) */
+  const formatNumber = (num) => {
+    return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
 
   const labels = allHoldings.map((stock) => stock.name);
   const chartData = {
@@ -76,18 +101,18 @@ const Holdings = () => {
       <div className="row">
         <div className="col">
           <h5>
-            29,875.<span>55</span>{" "}
+            {formatNumber(totalInvestment).split('.')[0]}.<span>{formatNumber(totalInvestment).split('.')[1]}</span>
           </h5>
           <p>Total investment</p>
         </div>
         <div className="col">
           <h5>
-            31,428.<span>95</span>{" "}
+            {formatNumber(currentValue).split('.')[0]}.<span>{formatNumber(currentValue).split('.')[1]}</span>
           </h5>
           <p>Current value</p>
         </div>
         <div className="col">
-          <h5>1,553.40 (+5.20%)</h5>
+          <h5 className={pnlClass}>{formatNumber(totalPnL)} ({pnlSign}{pnlPercentage.toFixed(2)}%)</h5>
           <p>P&L</p>
         </div>
       </div>
