@@ -24,8 +24,9 @@ axiosInstance.interceptors.response.use(
             localStorage.removeItem('token');
             localStorage.removeItem('email');
             localStorage.removeItem('username');
-            window.location.href = "http://localhost:8080/l"
+            window.location.href = "http://localhost:8080/";
         }
+        return Promise.reject(error);
     }
 );
 

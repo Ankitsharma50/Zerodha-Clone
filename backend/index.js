@@ -39,15 +39,15 @@ passport.use(new LocalStrategy(async (loginInput, password, done) => {
         // Call the static authenticate method using the exact username we found in the DB
         const authenticate = UsersModel.authenticate();
         const result = await authenticate(user.username, password);
-        
+
         // result will contain an error object if the password doesn't match
         if (result.error) {
             return done(null, false, { message: 'Incorrect password.' });
         }
-        
+
         // Success! Passes the authenticated user object down the line
-        return done(null, result.user); 
-        
+        return done(null, result.user);
+
     } catch (err) {
         return done(err);
     }
@@ -85,54 +85,108 @@ app.get("/allOrders", verifyToken, async (req, res) => {
 app.post("/neworder/buy", verifyToken, async (req, res) => {
     try {
         const data = req.body;
+
+        // Save history record
         const newOrder = new OrdersModel({
             name: data.name,
             qty: data.qty,
             price: data.price,
             mode: data.mode,
+            product: data.product,
+            createdAt: new Date(),
         });
-        console.log("data received successfully.", { ...data });
         const savedOrder = await newOrder.save();
-        console.log("Order saved successfully.");
-        res.status(201).json({
-            success: true,
-            message: "Buy order placed successfully.",
-            data: savedOrder
-        });
+
+        // Route based on Product Type
+        if (data.product === "MIS") {
+            const existingPosition = await PositionsModel.findOne({ name: data.name });
+            if (existingPosition) {
+                const oldTotalValue = existingPosition.qty * existingPosition.avg;
+                const newTotalValue = data.qty * data.price;
+                existingPosition.qty += data.qty;
+                existingPosition.avg = (oldTotalValue + newTotalValue) / existingPosition.qty;
+                existingPosition.price = data.price;
+                await existingPosition.save();
+            } else {
+                const newPosition = new PositionsModel({
+                    product: "MIS",
+                    name: data.name,
+                    qty: data.qty,
+                    avg: data.price,
+                    price: data.price,
+                    net: "+0.00%",
+                    day: "+0.00%",
+                    isLoss: false
+                });
+                await newPosition.save();
+            }
+        } else {
+            // CNC (Holdings) Logic
+            const existingHolding = await HoldingsModel.findOne({ name: data.name });
+            if (existingHolding) {
+                const oldTotalValue = existingHolding.qty * existingHolding.avg;
+                const newTotalValue = data.qty * data.price;
+                existingHolding.qty += data.qty;
+                existingHolding.avg = (oldTotalValue + newTotalValue) / existingHolding.qty;
+                existingHolding.price = data.price;
+                await existingHolding.save();
+            } else {
+                const newHolding = new HoldingsModel({
+                    name: data.name,
+                    qty: data.qty,
+                    avg: data.price,
+                    price: data.price,
+                    net: "+0.00%",
+                    day: "+0.00%",
+                });
+                await newHolding.save();
+            }
+        }
+
+        res.status(201).json({ success: true, message: "Buy order placed successfully.", data: savedOrder });
     } catch (err) {
-        console.error("Error in saving order.\n", err)
-        res.status(500).json({
-            success: false,
-            message: "Failed to place buy order. Please try again.",
-            error: err.message
-        });
+        res.status(500).json({ success: false, message: "Failed to place buy order.", error: err.message });
     }
 });
 
 app.post("/neworder/sell", verifyToken, async (req, res) => {
     try {
         const data = req.body;
+
+        // Route based on Product Type for validation and deduction
+        if (data.product === "MIS") {
+            const existingPosition = await PositionsModel.findOne({ name: data.name });
+            if (!existingPosition || existingPosition.qty < data.qty) {
+                return res.status(400).json({ success: false, message: "Insufficient Positions to place this sell order." });
+            }
+            existingPosition.qty -= data.qty;
+            if (existingPosition.qty === 0) await PositionsModel.deleteOne({ _id: existingPosition._id });
+            else await existingPosition.save();
+
+        } else {
+            const existingHolding = await HoldingsModel.findOne({ name: data.name });
+            if (!existingHolding || existingHolding.qty < data.qty) {
+                return res.status(400).json({ success: false, message: "Insufficient Holdings to place this sell order." });
+            }
+            existingHolding.qty -= data.qty;
+            if (existingHolding.qty === 0) await HoldingsModel.deleteOne({ _id: existingHolding._id });
+            else await existingHolding.save();
+        }
+
+        // Save history record
         const newOrder = new OrdersModel({
             name: data.name,
             qty: data.qty,
             price: data.price,
             mode: data.mode,
+            product: data.product,
+            createdAt: new Date(),
         });
-        console.log("data received successfully.", { ...data });
         const savedOrder = await newOrder.save();
-        console.log("Order saved successfully.");
-        res.status(201).json({
-            success: true,
-            message: "Sell order placed successfully.",
-            data: savedOrder
-        });
+
+        res.status(201).json({ success: true, message: "Sell order placed successfully.", data: savedOrder });
     } catch (err) {
-        console.error("Error in saving order.\n", err)
-        res.status(500).json({
-            success: false,
-            message: "Failed to place sell order. Please try again.",
-            error: err.message
-        });
+        res.status(500).json({ success: false, message: "Failed to place sell order.", error: err.message });
     }
 });
 
@@ -197,10 +251,10 @@ app.post("/login", passport.authenticate("local", { session: false }), (req, res
 app.get("/api/quote/:symbol", async (req, res) => {
     try {
         const symbol = req.params.symbol;
-        
+
         // Fetch the live quote from Yahoo Finance
         const quote = await yahooFinance.quote(symbol);
-        
+
         res.status(200).json({
             success: true,
             symbol: quote.symbol,
@@ -211,9 +265,9 @@ app.get("/api/quote/:symbol", async (req, res) => {
         });
     } catch (err) {
         console.error("Error fetching stock data:", err);
-        res.status(500).json({ 
-            success: false, 
-            message: "Failed to fetch market data" 
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch market data"
         });
     }
 });
@@ -224,9 +278,9 @@ app.post("/api/quotes", async (req, res) => {
         const { symbols } = req.body;
 
         if (!symbols || !Array.isArray(symbols) || symbols.length === 0) {
-            return res.status(400).json({ 
-                success: false, 
-                message: "Please provide an array of stock symbols." 
+            return res.status(400).json({
+                success: false,
+                message: "Please provide an array of stock symbols."
             });
         }
 
@@ -250,9 +304,9 @@ app.post("/api/quotes", async (req, res) => {
 
     } catch (err) {
         console.error("Error fetching watchlist data:", err);
-        res.status(500).json({ 
-            success: false, 
-            message: "Failed to fetch market data" 
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch market data"
         });
     }
 });

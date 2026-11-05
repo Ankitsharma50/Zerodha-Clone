@@ -3,44 +3,82 @@ import axiosInstance from "../axiosInstance.js";
 import { VerticalHoldingsChart } from "./VerticalHoldingsChart.jsx";
 import { OrderContext } from "./OrderContext.jsx";
 
+
 const Holdings = () => {
-  
   const [allHoldings, setAllHoldings] = useState([]);
   const { refreshKey } = useContext(OrderContext);
 
   useEffect(() => {
-    axiosInstance
-      .get("/allHoldings") // The interceptor will add the baseURL : "http://localhost:8080/"
-      .then((response) => {
-        setAllHoldings(response.data);
-      })
-      .catch((err) => console.error(err))
-      .finally(() => {
-        console.log("Request completed");
-      });
+    const fetchLiveHoldings = async () => {
+      try {
+        const dbResponse = await axiosInstance.get("/allHoldings");
+        const dbHoldings = dbResponse.data;
+
+        if (dbHoldings.length === 0) {
+          setAllHoldings([]);
+          return;
+        }
+
+        const symbols = dbHoldings.map((stock, index) => {
+          return `${stock.name}.NS`;
+        });
+
+        const liveResponse = await axiosInstance.post("/api/quotes", {
+          symbols,
+        });
+        const liveQuotes = liveResponse.data.data;
+        console.log(liveQuotes);
+        // Merge the live prices into the database holdings
+        const mergedHoldings = dbHoldings.map((stock) => {
+          // Find the matching live quote for this specific stock
+          const liveData = liveQuotes.find(
+            (quote) => {quote.symbol === `${stock.name}.NS`},
+          );
+
+          // Yahoo Finance usually stores the live price in regularMarketPrice
+          const livePrice =
+            liveData?.regularMarketPrice || liveData?.price || stock.price;
+
+          return {
+            ...stock,
+            price: livePrice, // Overwrite the static DB price with the live market price!
+          };
+        });
+        console.log(mergedHoldings);
+        setAllHoldings(mergedHoldings);
+
+      } catch (err) {
+        console.error("Error fetching live holdings:\n", err);
+      }
+    };
+    fetchLiveHoldings();
   }, [refreshKey]);
 
   /* Calculate Total Investment (Avg Cost * Qty) */
   const totalInvestment = allHoldings.reduce((accumulator, stock) => {
-    return accumulator + (stock.avg * stock.qty);
+    return accumulator + stock.avg * stock.qty;
   }, 0); // 0 is the starting value
 
   /* Calculate Current Value (Current Price * Qty) */
   const currentValue = allHoldings.reduce((accumulator, stock) => {
-    return accumulator + (stock.price * stock.qty);
+    return accumulator + stock.price * stock.qty;
   }, 0);
 
   /* Calculate P&L and Percentage */
   const totalPnL = currentValue - totalInvestment;
-  const pnlPercentage = totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
-  
+  const pnlPercentage =
+    totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
+
   /* Determine CSS class for green/red text */
   const pnlClass = totalPnL >= 0 ? "profit" : "loss";
   const pnlSign = totalPnL >= 0 ? "+" : "";
 
   /* Optional: A quick helper function to format numbers with Indian commas (₹ 1,00,000.00) */
   const formatNumber = (num) => {
-    return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return num.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
   };
 
   const labels = allHoldings.map((stock) => stock.name);
@@ -48,11 +86,11 @@ const Holdings = () => {
     labels,
     datasets: [
       {
-        label: 'Stock Price',
+        label: "Stock Price",
         data: allHoldings.map((stock) => stock.price),
-        backgroundColor: 'rgba(65, 132, 243, 0.75)',
+        backgroundColor: "rgba(65, 132, 243, 0.75)",
       },
-    ]
+    ],
   };
 
   return (
@@ -101,22 +139,27 @@ const Holdings = () => {
       <div className="row">
         <div className="col">
           <h5>
-            {formatNumber(totalInvestment).split('.')[0]}.<span>{formatNumber(totalInvestment).split('.')[1]}</span>
+            {formatNumber(totalInvestment).split(".")[0]}.
+            <span>{formatNumber(totalInvestment).split(".")[1]}</span>
           </h5>
           <p>Total investment</p>
         </div>
         <div className="col">
           <h5>
-            {formatNumber(currentValue).split('.')[0]}.<span>{formatNumber(currentValue).split('.')[1]}</span>
+            {formatNumber(currentValue).split(".")[0]}.
+            <span>{formatNumber(currentValue).split(".")[1]}</span>
           </h5>
           <p>Current value</p>
         </div>
         <div className="col">
-          <h5 className={pnlClass}>{formatNumber(totalPnL)} ({pnlSign}{pnlPercentage.toFixed(2)}%)</h5>
+          <h5 className={pnlClass}>
+            {formatNumber(totalPnL)} ({pnlSign}
+            {pnlPercentage.toFixed(2)}%)
+          </h5>
           <p>P&L</p>
         </div>
       </div>
-      <VerticalHoldingsChart data={chartData}/>
+      <VerticalHoldingsChart data={chartData} />
     </>
   );
 };

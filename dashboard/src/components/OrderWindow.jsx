@@ -4,7 +4,7 @@ import { OrderContext } from "./OrderContext";
 import { styled } from "@mui/material/styles";
 import Switch from "@mui/material/Switch";
 import axiosInstance from "../axiosInstance.js";
-import toast, {Toaster} from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 
 const BuySellSwitch = styled(Switch)(({ theme }) => ({
   width: 40,
@@ -51,11 +51,18 @@ const BuySellSwitch = styled(Switch)(({ theme }) => ({
 }));
 
 export default function OrderWindow() {
-  
   const nodeRef = useRef(null);
-  const { isOpen, closeOrderWindow, setOrderType, selectedStock, orderType, triggerRefresh } = useContext(OrderContext);
+  const {
+    isOpen,
+    closeOrderWindow,
+    setOrderType,
+    selectedStock,
+    orderType,
+    triggerRefresh,
+  } = useContext(OrderContext);
   const [price, setPrice] = useState(selectedStock?.price || 0);
   const [qty, setQty] = useState(1);
+  const [product, setProduct] = useState("CNC");
 
   useEffect(() => {
     if (selectedStock) {
@@ -64,45 +71,51 @@ export default function OrderWindow() {
     }
   }, [selectedStock]);
 
-  if (!isOpen || !selectedStock){ 
+  if (!isOpen || !selectedStock) {
     return null;
   }
 
   const isBuy = orderType === "BUY";
   const themeColor = isBuy ? "bg-[#4184f3]" : "bg-[#ff5722]";
-  
+
   const handleSwitchToggle = () => {
     const newOrderType = isBuy ? "SELL" : "BUY";
     setOrderType(newOrderType);
   };
 
   const handleOrderClick = async (evt) => {
-    
     evt.preventDefault();
     const buyData = {
-      name: selectedStock.name,
+      name: selectedStock.symbol.replace(".NS", "").replace(".BO", ""),
       qty: Number(qty),
       price: Number(price),
       mode: orderType,
+      product: product,
     };
 
     const loadingToast = toast.loading(`Placing ${orderType} order...`);
-    
+
     try {
       const endPoint = orderType === "BUY" ? "buy" : "sell";
-      const response = await axiosInstance.post(`/neworder/${endPoint}`, buyData);
+      const response = await axiosInstance.post(
+        `/neworder/${endPoint}`,
+        buyData,
+      );
       toast.dismiss(loadingToast);
       closeOrderWindow();
-      toast.success(response.data.message || `${orderType} order placed successfully`);
+      toast.success(
+        response.data.message || `${orderType} order placed successfully`,
+      );
       triggerRefresh();
     } catch (err) {
       toast.dismiss(loadingToast);
-      const errorMessage = err.response?.data?.message || "Something went wrong!";
+      const errorMessage =
+        err.response?.data?.message || "Something went wrong!";
       toast.error(errorMessage);
       console.error("Trade Failed:\n", err);
     }
   };
-  
+
   return (
     <Draggable
       nodeRef={nodeRef}
@@ -119,13 +132,38 @@ export default function OrderWindow() {
             className={`drag-header w-full px-4 py-3 ${themeColor} text-white cursor-move flex justify-between`}
           >
             <p className="font-medium uppercase tracking-wide text-lg select-none">
-              {orderType} {selectedStock.name}
+              {orderType}{" "}
+              {selectedStock.symbol.replace(".NS", "").replace(".BO", "")}
             </p>
             <div>
               <BuySellSwitch onChange={handleSwitchToggle} />
             </div>
           </div>
-
+          {/* Intraday vs Delivery Toggle */}
+          <div className="flex gap-6 px-4 pt-4">
+            <label className="flex items-center gap-1.5 text-sm text-[#424242] cursor-pointer">
+              <input
+                type="radio"
+                name="product"
+                value="MIS"
+                className="cursor-pointer"
+                checked={product === "MIS"}
+                onChange={(e) => setProduct(e.target.value)}
+              />
+              Intraday (MIS)
+            </label>
+            <label className="flex items-center gap-1.5 text-sm text-[#424242] cursor-pointer">
+              <input
+                type="radio"
+                name="product"
+                value="CNC"
+                className="cursor-pointer"
+                checked={product === "CNC"}
+                onChange={(e) => setProduct(e.target.value)}
+              />
+              Longterm (CNC)
+            </label>
+          </div>
           <div className="flex gap-4 p-4">
             <div className="flex-1 md:flex-none flex flex-col justify-center items-start">
               <label

@@ -5,6 +5,8 @@ const OrdersSchema = new Schema({
     qty: Number,
     price: Number,
     mode: String,
+    product: String, 
+    createdAt: { type: Date },
 });
 
 export { OrdersSchema };

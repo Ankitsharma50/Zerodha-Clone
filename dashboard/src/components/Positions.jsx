@@ -1,60 +1,171 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import axiosInstance from "../axiosInstance.js";
+import { OrderContext } from "./OrderContext.jsx";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
+  const { refreshKey } = useContext(OrderContext);
 
   useEffect(() => {
-    axiosInstance
-      .get("/allPositions")
-      .then((response) => {
-        setAllPositions(response.data);
-      })
-      .catch((err) => {
-        console.error(err);
-      })
-      .finally(() => {
-        console.log("Positions data fetched");
-      });
-  }, []);
+    const fetchLivePositions = async () => {
+      try {
+        // Fetch static positions from MongoDB
+        const dbResponse = await axiosInstance.get("/allPositions");
+        const dbPositions = dbResponse.data;
+
+        if (dbPositions.length === 0) {
+          setAllPositions([]);
+          return;
+        }
+
+        // Format symbols for Yahoo Finance
+        const symbols = dbPositions.map((stock) => `${stock.name}.NS`);
+
+        // Fetch live prices
+        const liveResponse = await axiosInstance.post("/api/quotes", {
+          symbols,
+        });
+
+        const liveQuotes = liveResponse.data.data;
+
+        // Merge live prices into database positions
+        const mergedPositions = dbPositions.map((stock) => {
+          const liveData = liveQuotes.find(
+            (quote) => quote.symbol === `${stock.name}.NS`,
+          );
+
+          const livePrice =
+            liveData?.regularMarketPrice || liveData?.price || stock.price;
+
+          return {
+            ...stock,
+            price: livePrice,
+          };
+        });
+
+        // Update state
+        setAllPositions(mergedPositions);
+      } catch (error) {
+        console.error("Error fetching live positions:\n", error);
+      }
+    };
+
+    fetchLivePositions();
+  }, [refreshKey]);
+
+  const totalPnL = allPositions.reduce((acc, stock) => {
+    return acc + (stock.price - stock.avg) * stock.qty;
+  }, 0);
 
   return (
     <>
-      <h3 className="title">Positions ({allPositions.length})</h3>
+      <h3 className="text-xl font-normal text-[#424242] px-4 py-4">
+        Positions ({allPositions.length})
+      </h3>
       <div className="order-table">
-        <table>
-          <thead>
+        <table className="w-full table-fixed border-t-[0.5px] border-[#eee]">
+          <thead className="border-b-[0.5px] border-[#eee] h-[50px]">
             <tr>
-              <th>Product</th>
-              <th>Instrument</th>
-              <th>Qty.</th>
-              <th>Avg.</th>
-              <th>LTP</th>
-              <th>P&L</th>
-              <th>Chg.</th>
+              <th className="w-[12%] !text-left pl-4 pr-2 font-normal text-[13px] text-[#9b9b9b]">
+                Product
+              </th>
+              <th className="w-[28%] !text-left pl-0 pr-4 font-normal text-[13px] text-[#9b9b9b]">
+                Instrument
+              </th>
+              <th className="w-[10%] !text-right px-4 font-normal text-[13px] text-[#9b9b9b]">
+                Qty.
+              </th>
+              <th className="w-[15%] !text-right px-4 font-normal text-[13px] text-[#9b9b9b]">
+                Avg.
+              </th>
+              <th className="w-[10%] !text-right px-4 font-normal text-[13px] text-[#9b9b9b]">
+                LTP
+              </th>
+              <th className="w-[15%] !text-right px-4 font-normal text-[13px] text-[#9b9b9b]">
+                P&L
+              </th>
+              <th className="w-[10%] !text-right px-4 font-normal text-[13px] text-[#9b9b9b]">
+                Chg.
+              </th>
             </tr>
           </thead>
           <tbody>
             {allPositions.map((stock, index) => {
-              const currVal = stock.price * stock.qty;
-              const isProfit = currVal - stock.avg * stock.qty >= 0.0;
+              const pnl = (stock.price - stock.avg) * stock.qty;
+              const isProfit = pnl >= 0.0;
+
               const profClass = isProfit ? "profit" : "loss";
               const dayClass = stock.isLoss ? "loss" : "profit";
+
+              const qtyClass =
+                stock.qty > 0
+                  ? "text-blue-500"
+                  : stock.qty < 0
+                    ? "loss"
+                    : "text-gray-400";
+
+              const isMIS = stock.product === "MIS";
+
               return (
-                <tr key={index}>
-                  <td>{stock.product}</td>
-                  <td>{stock.name}</td>
-                  <td>{stock.qty}</td>
-                  <td>{stock.avg.toFixed(2)}</td>
-                  <td>{stock.price.toFixed(2)}</td>
-                  <td className={profClass}>
-                    {(currVal - stock.avg * stock.qty).toFixed(3)}
+                <tr
+                  key={index}
+                  className="border-b-[0.5px] border-[#eee] hover:bg-[#f9f9f9] h-[55px]"
+                >
+                  <td className="!text-left pl-4 pr-2">
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
+                        isMIS
+                          ? "bg-blue-50 text-[#4184f3] border border-blue-200"
+                          : "bg-gray-100 text-gray-600 border border-gray-200"
+                      }`}
+                    >
+                      {stock.product || "MIS"}
+                    </span>
                   </td>
-                  <td className={dayClass}>{stock.day}</td>
+                  <td className="!text-left pl-0 pr-4 text-sm text-[#424242]">
+                    {stock.name}
+                  </td>
+
+                  {/* Colored Qty */}
+                  <td className={`!text-right px-4 text-sm ${qtyClass}`}>
+                    {stock.qty}
+                  </td>
+
+                  <td className="!text-right px-4 text-sm text-[#424242]">
+                    {stock.avg.toFixed(2)}
+                  </td>
+                  <td className="!text-right px-4 text-sm text-[#424242]">
+                    {stock.price.toFixed(2)}
+                  </td>
+
+                  {/* P&L using your global classes */}
+                  <td className={`!text-right px-4 text-sm ${profClass}`}>
+                    {isProfit ? "+" : ""}
+                    {pnl.toFixed(2)}
+                  </td>
+                  <td className={`!text-right px-4 text-sm ${dayClass}`}>
+                    {stock.day}
+                  </td>
                 </tr>
               );
             })}
           </tbody>
+
+          <tfoot>
+            <tr className="h-[60px] border-b-[0.5px] border-[#eee]">
+              <td colSpan="4"></td>
+              <td className="!text-right px-4 text-[15px] text-[#424242] !font-medium">
+                Total
+              </td>
+              <td
+                className={`!text-right px-4 text-[15px] ${totalPnL >= 0 ? "profit" : "loss"}`}
+              >
+                {totalPnL >= 0 ? "+" : ""}
+                {totalPnL.toFixed(2)}
+              </td>
+              <td></td>
+            </tr>
+          </tfoot>
         </table>
       </div>
     </>
