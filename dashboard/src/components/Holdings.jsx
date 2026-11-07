@@ -51,7 +51,18 @@ const Holdings = () => {
         console.error("Error fetching live holdings:\n", err);
       }
     };
+    
+    // Fetch immediately when component mount or when refreshKey changes
     fetchLiveHoldings();
+
+    // Set a 10-sec auto refresh
+    const intervalId = setInterval(() => {
+      fetchLiveHoldings();
+    }, 10000);
+
+    // Clean up the interval when the component unmounts or before re-running
+    return () => clearInterval(intervalId);
+    
   }, [refreshKey]);
 
   /* Calculate Total Investment (Avg Cost * Qty) */
@@ -123,7 +134,7 @@ const Holdings = () => {
                   <td>{stock.qty}</td>
                   <td>{stock.avg.toFixed(2)}</td>
                   <td>{stock.price.toFixed(2)}</td>
-                  <td>{currVal}</td>
+                  <td>{currVal.toFixed(2)}</td>
                   <td className={profClass}>
                     {(currVal - stock.avg * stock.qty).toFixed(3)}
                   </td>

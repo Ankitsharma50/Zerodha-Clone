@@ -50,7 +50,15 @@ const Positions = () => {
       }
     };
 
-    fetchLivePositions();
+    fetchLivePositions();// Fetch immediately when component mount or when refreshKey changes
+
+    // set 10-sec auto-refresh
+    const intervalId = setInterval(() => {
+      fetchLivePositions();
+    },10000);
+
+    // Clean up the interval when the component unmounts or before re-running
+    return () => clearInterval(intervalId); 
   }, [refreshKey]);
 
   const totalPnL = allPositions.reduce((acc, stock) => {

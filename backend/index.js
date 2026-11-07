@@ -14,6 +14,7 @@ import { PositionsModel } from "./models/PositionsModel.js";
 import { UsersModel } from "./models/UsersModel.js";
 import { holdings, positions } from "../dashboard/src/data/data.js";
 import { verifyToken } from "./middlewares/AuthMiddleware.js";
+import { startEODSettlement } from "./jobs/eodSettlement.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 8080;
@@ -97,52 +98,32 @@ app.post("/neworder/buy", verifyToken, async (req, res) => {
         });
         const savedOrder = await newOrder.save();
 
-        // Route based on Product Type
-        if (data.product === "MIS") {
-            const existingPosition = await PositionsModel.findOne({ name: data.name });
-            if (existingPosition) {
-                const oldTotalValue = existingPosition.qty * existingPosition.avg;
-                const newTotalValue = data.qty * data.price;
-                existingPosition.qty += data.qty;
-                existingPosition.avg = (oldTotalValue + newTotalValue) / existingPosition.qty;
-                existingPosition.price = data.price;
-                await existingPosition.save();
-            } else {
-                const newPosition = new PositionsModel({
-                    product: "MIS",
-                    name: data.name,
-                    qty: data.qty,
-                    avg: data.price,
-                    price: data.price,
-                    net: "+0.00%",
-                    day: "+0.00%",
-                    isLoss: false
-                });
-                await newPosition.save();
-            }
+        /*  
+            Whether the order is MIS or CNC at first it is added to the positions and 
+            after (T+1) days all the CNC positions will be transferred to the holdings tab, 
+            this functionality is handled by eodSettlement.js file (cron-job logic) 
+        */
+        const existingPosition = await PositionsModel.findOne({ name: data.name, product: data.product });
+        if (existingPosition) {
+            const oldTotalValue = existingPosition.qty * existingPosition.avg;
+            const newTotalValue = data.qty * data.price;
+            existingPosition.qty += data.qty;
+            existingPosition.avg = (oldTotalValue + newTotalValue) / existingPosition.qty;
+            existingPosition.price = data.price;
+            await existingPosition.save();
         } else {
-            // CNC (Holdings) Logic
-            const existingHolding = await HoldingsModel.findOne({ name: data.name });
-            if (existingHolding) {
-                const oldTotalValue = existingHolding.qty * existingHolding.avg;
-                const newTotalValue = data.qty * data.price;
-                existingHolding.qty += data.qty;
-                existingHolding.avg = (oldTotalValue + newTotalValue) / existingHolding.qty;
-                existingHolding.price = data.price;
-                await existingHolding.save();
-            } else {
-                const newHolding = new HoldingsModel({
-                    name: data.name,
-                    qty: data.qty,
-                    avg: data.price,
-                    price: data.price,
-                    net: "+0.00%",
-                    day: "+0.00%",
-                });
-                await newHolding.save();
-            }
+            const newPosition = new PositionsModel({
+                product: data.product,
+                name: data.name,
+                qty: data.qty,
+                avg: data.price,
+                price: data.price,
+                net: "+0.00%",
+                day: "+0.00%",
+                isLoss: false
+            });
+            await newPosition.save();
         }
-
         res.status(201).json({ success: true, message: "Buy order placed successfully.", data: savedOrder });
     } catch (err) {
         res.status(500).json({ success: false, message: "Failed to place buy order.", error: err.message });
@@ -155,22 +136,59 @@ app.post("/neworder/sell", verifyToken, async (req, res) => {
 
         // Route based on Product Type for validation and deduction
         if (data.product === "MIS") {
-            const existingPosition = await PositionsModel.findOne({ name: data.name });
-            if (!existingPosition || existingPosition.qty < data.qty) {
-                return res.status(400).json({ success: false, message: "Insufficient Positions to place this sell order." });
-            }
-            existingPosition.qty -= data.qty;
-            if (existingPosition.qty === 0) await PositionsModel.deleteOne({ _id: existingPosition._id });
-            else await existingPosition.save();
+            const existingPosition = await PositionsModel.findOne({ name: data.name, product: "MIS" });
 
-        } else {
+            if (!existingPosition) {
+                // Short Selling: Creates a new row with negative quantity
+                const newPosition = new PositionsModel({
+                    product: "MIS",
+                    name: data.name,
+                    qty: -data.qty,
+                    avg: data.price,
+                    price: data.price,
+                    net: "+0.00%",
+                    day: "+0.00%",
+                    isLoss: false
+                });
+                await newPosition.save();
+            } else {
+                existingPosition.qty -= data.qty;
+                await existingPosition.save();
+            }
+
+        } else if (data.product === "CNC") {
             const existingHolding = await HoldingsModel.findOne({ name: data.name });
+            
             if (!existingHolding || existingHolding.qty < data.qty) {
                 return res.status(400).json({ success: false, message: "Insufficient Holdings to place this sell order." });
             }
+            
             existingHolding.qty -= data.qty;
             if (existingHolding.qty === 0) await HoldingsModel.deleteOne({ _id: existingHolding._id });
             else await existingHolding.save();
+            
+            // Create/Update a temporary record in Positions for today's visibility
+            const existingTempPosition = await PositionsModel.findOne({ 
+                name: data.name, 
+                product: "CNC" 
+            });
+
+            if (existingTempPosition) {
+                existingTempPosition.qty -= data.qty;
+                await existingTempPosition.save();
+            } else {
+                const tempPosition = new PositionsModel({
+                    product: "CNC",
+                    name: data.name,
+                    qty: -data.qty, // Negative quantity shows as a Sell position
+                    avg: data.price,
+                    price: data.price,
+                    net: "+0.00%",
+                    day: "+0.00%",
+                    isLoss: false
+                });
+                await tempPosition.save();
+            }
         }
 
         // Save history record
@@ -313,9 +331,14 @@ app.post("/api/quotes", async (req, res) => {
 
 app.listen(PORT, () => {
     console.log("App is listening on port 8080");
+
+    // Connect to the database
     mongoose.connect(dbUrl)
         .then(() => console.log("DB is successfully connected"))
         .catch((err) => console.log("MongoDB connection error: ", err));
+
+    //Initialize the midnight settlement job only after DB is ready
+    startEODSettlement();
 });
 
 
