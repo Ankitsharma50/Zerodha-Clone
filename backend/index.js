@@ -12,6 +12,7 @@ import { HoldingsModel } from "./models/HoldingsModel.js";
 import { OrdersModel } from "./models/OrdersModel.js";
 import { PositionsModel } from "./models/PositionsModel.js";
 import { UsersModel } from "./models/UsersModel.js";
+import { WalletsModel } from "./models/WalletsModel.js";
 import { holdings, positions } from "../dashboard/src/data/data.js";
 import { verifyToken } from "./middlewares/AuthMiddleware.js";
 import { startEODSettlement } from "./jobs/eodSettlement.js";
@@ -69,26 +70,60 @@ passport.use(new LocalStrategy(async (loginInput, password, done) => {
 */
 
 app.get("/allHoldings", verifyToken, async (req, res) => {
-    const holdingsData = await HoldingsModel.find({});
+    const userId = req.user.id;
+    const holdingsData = await HoldingsModel.find({ user: userId });
     res.json(holdingsData);
 });
 
 app.get("/allPositions", verifyToken, async (req, res) => {
-    const PositionsData = await PositionsModel.find({});
+    const userId = req.user.id;
+    const PositionsData = await PositionsModel.find({ user: userId });
     res.json(PositionsData);
 });
 
 app.get("/allOrders", verifyToken, async (req, res) => {
-    const ordersData = await OrdersModel.find({});
+    const userId = req.user.id;
+    const ordersData = await OrdersModel.find({ user: userId });
     res.json(ordersData);
+});
+
+app.get("/wallet", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const userWallet = await WalletsModel.findOne({ user: userId });
+
+        if (!userWallet) {
+            return res.status(404).json({ success: false, message: "Wallet not found" });
+        }
+
+        res.status(200).json({ success: true, balance: userWallet.balance });
+    } catch (err) {
+        res.status(500).json({ success: false, message: "Failed to fetch wallet", error: err.message });
+    }
 });
 
 app.post("/neworder/buy", verifyToken, async (req, res) => {
     try {
         const data = req.body;
+        const userId = req.user.id;
+
+        const tradeValue = data.qty * data.price;
+        const userWallet = await WalletsModel.findOne({ user: userId });
+
+        if (!userWallet) {
+            return res.status(404).json({ success: false, message: "Wallet not found." });
+        }
+
+        if (userWallet.balance < tradeValue) {
+            return res.status(400).json({ success: false, message: `Insufficient funds.\nRequired: ₹${tradeValue.toFixed(2)}, Available: ₹${userWallet.balance.toFixed(2)}` })
+        }
+
+        userWallet.balance -= tradeValue;
+        await userWallet.save();
 
         // Save history record
         const newOrder = new OrdersModel({
+            user: userId,
             name: data.name,
             qty: data.qty,
             price: data.price,
@@ -103,16 +138,30 @@ app.post("/neworder/buy", verifyToken, async (req, res) => {
             after (T+1) days all the CNC positions will be transferred to the holdings tab, 
             this functionality is handled by eodSettlement.js file (cron-job logic) 
         */
-        const existingPosition = await PositionsModel.findOne({ name: data.name, product: data.product });
+        const existingPosition = await PositionsModel.findOne({ name: data.name, product: data.product, user: userId });
         if (existingPosition) {
+            // Convert to strict numbers to prevent string concatenation bugs
+            const incomingQty = Number(data.qty);
+            const incomingPrice = Number(data.price);
+
             const oldTotalValue = existingPosition.qty * existingPosition.avg;
-            const newTotalValue = data.qty * data.price;
-            existingPosition.qty += data.qty;
-            existingPosition.avg = (oldTotalValue + newTotalValue) / existingPosition.qty;
-            existingPosition.price = data.price;
+            const newTotalValue = incomingQty * incomingPrice;
+            const newQty = existingPosition.qty + incomingQty;
+
+            existingPosition.qty = newQty;
+            
+            // FIX: Prevent Divide by Zero (NaN) if position is squared off to 0
+            if (newQty === 0) {
+                existingPosition.avg = 0; 
+            } else {
+                existingPosition.avg = (oldTotalValue + newTotalValue) / newQty;
+            }
+            
+            existingPosition.price = incomingPrice;
             await existingPosition.save();
         } else {
             const newPosition = new PositionsModel({
+                user: userId,
                 product: data.product,
                 name: data.name,
                 qty: data.qty,
@@ -133,14 +182,21 @@ app.post("/neworder/buy", verifyToken, async (req, res) => {
 app.post("/neworder/sell", verifyToken, async (req, res) => {
     try {
         const data = req.body;
-
+        const userId = req.user.id;
+        
+        const userWallet = await WalletsModel.findOne({ user: userId });
+        if (!userWallet) {
+            return res.status(404).json({ success: false, message: "Wallet not found." });
+        }
+        
         // Route based on Product Type for validation and deduction
         if (data.product === "MIS") {
-            const existingPosition = await PositionsModel.findOne({ name: data.name, product: "MIS" });
+            const existingPosition = await PositionsModel.findOne({ name: data.name, product: "MIS", user: userId });
 
             if (!existingPosition) {
                 // Short Selling: Creates a new row with negative quantity
                 const newPosition = new PositionsModel({
+                    user: userId,
                     product: "MIS",
                     name: data.name,
                     qty: -data.qty,
@@ -157,20 +213,21 @@ app.post("/neworder/sell", verifyToken, async (req, res) => {
             }
 
         } else if (data.product === "CNC") {
-            const existingHolding = await HoldingsModel.findOne({ name: data.name });
-            
+            const existingHolding = await HoldingsModel.findOne({ name: data.name, user: userId });
+
             if (!existingHolding || existingHolding.qty < data.qty) {
                 return res.status(400).json({ success: false, message: "Insufficient Holdings to place this sell order." });
             }
-            
+
             existingHolding.qty -= data.qty;
             if (existingHolding.qty === 0) await HoldingsModel.deleteOne({ _id: existingHolding._id });
             else await existingHolding.save();
-            
+
             // Create/Update a temporary record in Positions for today's visibility
-            const existingTempPosition = await PositionsModel.findOne({ 
-                name: data.name, 
-                product: "CNC" 
+            const existingTempPosition = await PositionsModel.findOne({
+                user: userId,
+                name: data.name,
+                product: "CNC"
             });
 
             if (existingTempPosition) {
@@ -178,6 +235,7 @@ app.post("/neworder/sell", verifyToken, async (req, res) => {
                 await existingTempPosition.save();
             } else {
                 const tempPosition = new PositionsModel({
+                    user: userId,
                     product: "CNC",
                     name: data.name,
                     qty: -data.qty, // Negative quantity shows as a Sell position
@@ -191,8 +249,13 @@ app.post("/neworder/sell", verifyToken, async (req, res) => {
             }
         }
 
+        const tradeValue = data.qty * data.price;
+        userWallet.balance += tradeValue;
+        await userWallet.save();
+
         // Save history record
         const newOrder = new OrdersModel({
+            user: userId,
             name: data.name,
             qty: data.qty,
             price: data.price,
@@ -215,7 +278,9 @@ app.post("/signup", async (req, res) => {
             email: email,
             username: username,
         });
+
         const registeredUser = await UsersModel.register(newUser, password);
+        new WalletsModel({ user: registeredUser._id }).save();
 
         res.status(200).json({
             success: true,

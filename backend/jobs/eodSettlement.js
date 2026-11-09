@@ -10,7 +10,7 @@ const startEODSettlement = () => {
             const cncBuys = await PositionsModel.find({ product: "CNC", qty: { $gt: 0 } });
 
             for (let position of cncBuys) {
-                const existingHolding = await HoldingsModel.findOne({ name: position.name });
+                const existingHolding = await HoldingsModel.findOne({ name: position.name, user:position.user });
 
                 if (existingHolding) {
                     const oldTotalValue = existingHolding.qty * existingHolding.avg;
@@ -19,7 +19,7 @@ const startEODSettlement = () => {
                     const newAvg = (oldTotalValue + newTotalValue) / totalQty;
 
                     await HoldingsModel.updateOne(
-                        { name: position.name },
+                        { name: position.name, user:position.user },
                         {
                             $set: {
                                 qty: totalQty,
@@ -29,6 +29,7 @@ const startEODSettlement = () => {
                     );
                 } else {
                     const newHolding = new HoldingsModel({
+                        user: position.user,
                         name: position.name,
                         qty: position.qty,
                         avg: position.avg,
