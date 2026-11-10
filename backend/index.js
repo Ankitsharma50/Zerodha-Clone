@@ -20,7 +20,7 @@ import { startEODSettlement } from "./jobs/eodSettlement.js";
 dotenv.config();
 const PORT = process.env.PORT || 8080;
 const dbUrl = process.env.MONGO_URL;
-const yahooFinance = new YahooFinance()
+const yahooFinance = new YahooFinance();
 const app = express();
 
 app.use(bodyParser.json());
@@ -391,6 +391,44 @@ app.post("/api/quotes", async (req, res) => {
             success: false,
             message: "Failed to fetch market data"
         });
+    }
+});
+
+app.get("/search", verifyToken, async (req, res) => {
+    try {
+        const query = req.query.q;
+        if (!query) {
+            return res.json({ success: true, data: [] });
+        }
+
+        // Applying the exact properties from the SearchOptions interface
+        const searchOptions = {
+            quotesCount: 8,              // Maximum number of quote results to return
+            newsCount: 0,                // Maximum number of news results to return
+            enableFuzzyQuery: false,     // Whether to enable fuzzy matching for search terms
+            enableCb: false,             // Whether to enable Crunchbase results
+            enableNavLinks: false,       // Whether to enable navigation links
+            region: 'IN',                // Region code for search results
+            lang: 'en-IN'                // Language code for search results
+        };
+
+        const data = await yahooFinance.search(query, searchOptions);
+
+        const results = (data.quotes || [])
+            .filter(q => q.symbol && (q.symbol.endsWith('.NS') || q.symbol.endsWith('.BO')))
+            .map(q => {
+                const cleanSymbol = q.symbol.replace('.NS', '').replace('.BO', '');
+                return {
+                    symbol: cleanSymbol,
+                    name: q.shortname || q.longname || cleanSymbol,
+                    exchange: q.symbol.endsWith('.NS') ? 'NSE' : 'BSE'
+                };
+            });
+
+        res.status(200).json({ success: true, data: results });
+    } catch (err) {
+        console.error("Yahoo Search API error:", err);
+        res.status(500).json({ success: false, message: "Search failed" });
     }
 });
 

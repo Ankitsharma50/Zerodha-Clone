@@ -60,14 +60,31 @@ export default function OrderWindow() {
     orderType,
     triggerRefresh,
   } = useContext(OrderContext);
-  const [price, setPrice] = useState(selectedStock?.price || 0);
+  const [price, setPrice] = useState(0);
   const [qty, setQty] = useState(1);
   const [product, setProduct] = useState("CNC");
 
   useEffect(() => {
-    if (selectedStock) {
+    if (!selectedStock) return;
+    
+    setQty(1);
+
+    if (selectedStock.price) {
       setPrice(selectedStock.price);
-      setQty(1);
+    } else {
+      const fetchPrice = async () => {
+        try {
+          const response = await axiosInstance.post("/api/quotes", {
+            symbols: [`${selectedStock.symbol}.NS`]
+          });
+          const liveData = response.data.data[0];
+          setPrice(liveData?.regularMarketPrice || liveData?.price || 0);
+        } catch (error) {
+          console.error("Failed to fetch live price:", error);
+          setPrice(0);
+        }
+      };
+      fetchPrice();
     }
   }, [selectedStock]);
 
@@ -139,7 +156,6 @@ export default function OrderWindow() {
               <BuySellSwitch onChange={handleSwitchToggle} />
             </div>
           </div>
-          {/* Intraday vs Delivery Toggle */}
           <div className="flex gap-6 px-4 pt-4">
             <label className="flex items-center gap-1.5 text-sm text-[#424242] cursor-pointer">
               <input

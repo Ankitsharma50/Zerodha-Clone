@@ -50,19 +50,21 @@ const Positions = () => {
       }
     };
 
-    fetchLivePositions();// Fetch immediately when component mount or when refreshKey changes
+    fetchLivePositions(); // Fetch immediately when component mount or when refreshKey changes
 
     // set 10-sec auto-refresh
     const intervalId = setInterval(() => {
       fetchLivePositions();
-    },10000);
+    }, 10000);
 
     // Clean up the interval when the component unmounts or before re-running
-    return () => clearInterval(intervalId); 
+    return () => clearInterval(intervalId);
   }, [refreshKey]);
 
   const totalPnL = allPositions.reduce((acc, stock) => {
-    return acc + (stock.price - stock.avg) * stock.qty;
+    const currentPrice = stock.price || 0;
+    const currentAvg = stock.avg || 0;
+    return acc + (currentPrice - currentAvg) * stock.qty;
   }, 0);
 
   return (
@@ -99,7 +101,14 @@ const Positions = () => {
           </thead>
           <tbody>
             {allPositions.map((stock, index) => {
-              const pnl = (stock.price - stock.avg) * stock.qty;
+              // 1. Fallback the price to 0 if it is undefined or null
+              const currentPrice = stock.price || 0;
+
+              // 2. Fallback the avg to 0 if it is undefined or null
+              const currentAvg = stock.avg || 0;
+
+              // 3. Now the math is perfectly safe from crashing
+              const pnl = (currentPrice - currentAvg) * stock.qty;
               const isProfit = pnl >= 0.0;
 
               const profClass = isProfit ? "profit" : "loss";
@@ -134,25 +143,25 @@ const Positions = () => {
                     {stock.name}
                   </td>
 
-                  {/* Colored Qty */}
                   <td className={`!text-right px-4 text-sm ${qtyClass}`}>
                     {stock.qty}
                   </td>
 
                   <td className="!text-right px-4 text-sm text-[#424242]">
-                    {stock.avg.toFixed(2)}
-                  </td>
-                  <td className="!text-right px-4 text-sm text-[#424242]">
-                    {stock.price.toFixed(2)}
+                    {currentAvg.toFixed(2)}
                   </td>
 
-                  {/* P&L using your global classes */}
+                  {/* 4. Safe price rendering */}
+                  <td className="!text-right px-4 text-sm text-[#424242]">
+                    {currentPrice.toFixed(2)}
+                  </td>
+
                   <td className={`!text-right px-4 text-sm ${profClass}`}>
                     {isProfit ? "+" : ""}
                     {pnl.toFixed(2)}
                   </td>
                   <td className={`!text-right px-4 text-sm ${dayClass}`}>
-                    {stock.day}
+                    {stock.day || "0.00"}
                   </td>
                 </tr>
               );
