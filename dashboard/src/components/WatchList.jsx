@@ -50,10 +50,12 @@ const WatchList = () => {
   return (
     <div className="watchlist-container">
       <div className="search-container">
+        <i className="fa-solid fa-magnifying-glass fa-sm ml-4 w-auto border-0.5 border-[#6b6b6b] text-[#6b6b6b]"></i>
         <input
           type="text"
-          name="search"
+          name="stock_search_field"
           id="search"
+          autoComplete="off"
           placeholder="Search eg: infy, bse, nifty fut weekly, gold mcx"
           className="search"
           value={searchQuery}
@@ -63,11 +65,10 @@ const WatchList = () => {
         />
         <span className="counts">{liveData.length} / 50</span>
 
-        {/* 2. The Light-Themed Absolute Positioned Dropdown */}
+        {/* The Light-Themed Absolute Positioned Dropdown */}
         {showDropdown && searchResults.length > 0 && (
           <ul className="list absolute top-[50px] left-0 w-full bg-white border border-gray-200 shadow-lg z-50 max-h-80 overflow-y-auto">
             {searchResults.map((stock, index) => (
-              // Use the new dedicated search component here
               <SearchResultItem stock={stock} key={index} />
             ))}
           </ul>

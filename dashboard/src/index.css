@@ -611,7 +611,7 @@ hr {
 }
 
 .index {
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 500;
   text-transform: uppercase;
   color: rgb(97, 97, 97);
@@ -619,7 +619,7 @@ hr {
 }
 
 .index-points {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 500;
   color: rgb(223, 73, 73);
 }
@@ -653,6 +653,15 @@ hr {
   z-index: 100; 
   width: 100%;
   background-color: #ffffff; 
+  border-bottom: 1px solid #eeeeee;
+  /* Smoothly animates the border and glow across the whole container */
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;  
+}
+
+/* Glows the full bottom border of the container when the input is focused */
+.search-container:focus-within {
+  border-bottom-color: #4184f3;
+  box-shadow: 0 4px 8px -2px rgba(65, 132, 243, 0.35);
 }
 
 .search {
@@ -664,21 +673,18 @@ hr {
   font-weight: 400;
   color: #424242; 
   background-color: transparent;
-  border-bottom: 1px solid #eeeeee; 
-  outline: none;
-  /* Animates both the border color and the new glow effect smoothly */
-  transition: border-bottom 0.3s ease, box-shadow 0.3s ease; 
+  outline: none; /* Keeps input borderless so the parent handles the styling */
 }
 
 .search::placeholder {
   color: #9b9b9b; 
 }
 
-/* The exact focus state you requested */
+/* Remove or reset the individual input focus styles */
 .search:focus {
-  border-bottom: 1px solid #4184f3; 
-  /* Creates a crisp, subtle blue glow that drops just below the line */
-  box-shadow: 0px 4px 6px -4px rgba(65, 132, 243, 0.4); 
+  border: none;
+  outline: none;
+  box-shadow: none;
 }
 
 .counts {

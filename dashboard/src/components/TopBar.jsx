@@ -1,18 +1,93 @@
+import { useState, useEffect } from "react";
+import axiosInstance from "../axiosInstance.js";
 import Menu from "./Menu";
 
 const TopBar = () => {
+  const [niftyIndex, setNiftyIndex] = useState(0.0);
+  const [sensexIndex, setSensexIndex] = useState(0.0);
+  const [niftyPriceChange, setNiftyPriceChange] = useState(0.0);
+  const [sensexPriceChange, setSensexPriceChange] = useState(0.0);
+  const [niftyPercentageChange, setNiftyPercentageChange] = useState(0.0);
+  const [sensexPercentageChange, setSensexPercentageChange] = useState(0.0);
+  const [isNiftyDown, setIsNiftyDown] = useState(false);
+  const [isSensexDown, setIsSensexDown] = useState(false);
+  useEffect(() => {
+    const getMarketIndices = async () => {
+      try {
+        const response = await axiosInstance.post("/api/quotes", {
+          symbols: ["^NSEI", "^BSESN"],
+        });
+
+        const liveQuotes = response.data.data;
+
+        // Find the specific objects from the array Yahoo returns
+        const niftyData = liveQuotes.find((q) => q.symbol === "^NSEI");
+        const sensexData = liveQuotes.find((q) => q.symbol === "^BSESN");
+
+        if (niftyData) {
+          console.log("Nifty Live Data:", niftyData);
+
+          setNiftyIndex(niftyData.regularMarketPrice || niftyData.price || 0);
+          setNiftyPriceChange(
+            niftyData.regularMarketChange || niftyData.change || 0,
+          );
+          setNiftyPercentageChange(
+            niftyData.regularMarketChangePercent ||
+              niftyData.changePercent ||
+              0,
+          );
+        }
+
+        if (sensexData) {
+          setSensexIndex(
+            sensexData.regularMarketPrice || sensexData.price || 0,
+          );
+          setSensexPriceChange(
+            sensexData.regularMarketChange || sensexData.change || 0,
+          );
+          setSensexPercentageChange(
+            sensexData.regularMarketChangePercent ||
+              sensexData.changePercent ||
+              0,
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching market indices:", error);
+      }
+    };
+
+    getMarketIndices();
+
+    const intervalId = setInterval(getMarketIndices, 10000);
+    return () => clearInterval(intervalId);
+  }, []);
+
   return (
     <div className="topbar-container">
       <div className="indices-container">
-        <div className="nifty">
+        <div className="flex-col">
           <p className="index">NIFTY 50</p>
-          <p className="index-points">{100.2} </p>
-          <p className="percent"> </p>
+          <div className="flex gap-x-2">
+            <p className="index-points">{niftyIndex} </p>
+            <p className="percent">
+              {isNiftyDown ? "-" : "+"}
+              {niftyPriceChange.toFixed(2)} 
+              ({isNiftyDown ? "-" : "+"}
+              {niftyPercentageChange.toFixed(2)}%)
+            </p>
+          </div>
         </div>
-        <div className="sensex">
+        <div className="flex-col">
           <p className="index">SENSEX</p>
-          <p className="index-points">{100.2}</p>
-          <p className="percent"></p>
+          <div className="flex gap-x-2">
+            <p className="index-points">{sensexIndex}</p>
+            <p className="percent">
+              {isSensexDown ? "-" : "+"}
+              {sensexPriceChange.toFixed(2)}
+              ({isSensexDown ? "-" : "+"}
+              {sensexPercentageChange.toFixed(2)}%)
+            </p>
+          </div>
         </div>
       </div>
 
