@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import axiosInstance from "../axiosInstance.js";
 import WatchListItem from "./WatchListItem.jsx";
 import SearchResultItem from "./SearchResultItem.jsx";
-import { defaultWatchlist } from "../data/constants.js";
 import debounce from "lodash.debounce";
 
 const WatchList = () => {
@@ -12,10 +11,24 @@ const WatchList = () => {
   const [showDropdown, setShowDropdown] = useState(false);
 
   useEffect(() => {
+    const fetchWatchListSymbols = async () => {
+      try {
+        const response = await axiosInstance.get("/api/watchlist");
+        const userWatchlistItems = response.data.data;
+        const symbols = userWatchlistItems.map((stock) => {
+          return stock.symbol + ".NS";
+        });
+        return symbols;
+      } catch (error) {
+        console.error("Error in fetching symbols from user's watchlist");
+      }
+    };
+
     const fetchWatchList = async () => {
       try {
+        const symbols = await fetchWatchListSymbols();
         const response = await axiosInstance.post("/api/quotes", {
-          symbols: defaultWatchlist,
+          symbols: symbols,
         });
         setLiveData(response.data.data);
       } catch (err) {
@@ -25,7 +38,7 @@ const WatchList = () => {
     fetchWatchList();
   }, []);
 
-  // 1. Debounced Search Function
+  // Debounced Search Function
   const fetchSearchResults = async (query) => {
     if (!query.trim()) {
       setSearchResults([]);

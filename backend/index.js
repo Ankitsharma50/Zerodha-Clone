@@ -13,9 +13,11 @@ import { OrdersModel } from "./models/OrdersModel.js";
 import { PositionsModel } from "./models/PositionsModel.js";
 import { UsersModel } from "./models/UsersModel.js";
 import { WalletsModel } from "./models/WalletsModel.js";
-import { holdings, positions } from "../dashboard/src/data/data.js";
+import { WatchlistModel } from "./models/WatchlistModel.js";
+import { defaultWatchlist } from "../dashboard/src/data/constants.js";
 import { verifyToken } from "./middlewares/AuthMiddleware.js";
 import { startEODSettlement } from "./jobs/eodSettlement.js";
+import axiosInstance from "../dashboard/src/axiosInstance.js";
 
 dotenv.config();
 const PORT = process.env.PORT || 8080;
@@ -149,14 +151,14 @@ app.post("/neworder/buy", verifyToken, async (req, res) => {
             const newQty = existingPosition.qty + incomingQty;
 
             existingPosition.qty = newQty;
-            
+
             // FIX: Prevent Divide by Zero (NaN) if position is squared off to 0
             if (newQty === 0) {
-                existingPosition.avg = 0; 
+                existingPosition.avg = 0;
             } else {
                 existingPosition.avg = (oldTotalValue + newTotalValue) / newQty;
             }
-            
+
             existingPosition.price = incomingPrice;
             await existingPosition.save();
         } else {
@@ -183,12 +185,12 @@ app.post("/neworder/sell", verifyToken, async (req, res) => {
     try {
         const data = req.body;
         const userId = req.user.id;
-        
+
         const userWallet = await WalletsModel.findOne({ user: userId });
         if (!userWallet) {
             return res.status(404).json({ success: false, message: "Wallet not found." });
         }
-        
+
         // Route based on Product Type for validation and deduction
         if (data.product === "MIS") {
             const existingPosition = await PositionsModel.findOne({ name: data.name, product: "MIS", user: userId });
@@ -280,7 +282,12 @@ app.post("/signup", async (req, res) => {
         });
 
         const registeredUser = await UsersModel.register(newUser, password);
-        new WalletsModel({ user: registeredUser._id }).save();
+
+        await new WalletsModel({ user: registeredUser._id }).save();
+        await new WatchlistModel({
+            user: registeredUser._id,
+            items: defaultWatchlist
+        }).save();
 
         res.status(200).json({
             success: true,
@@ -429,6 +436,24 @@ app.get("/search", verifyToken, async (req, res) => {
     } catch (err) {
         console.error("Yahoo Search API error:", err);
         res.status(500).json({ success: false, message: "Search failed" });
+    }
+});
+
+app.get("/api/watchlist", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const userWatchlistData = await WatchlistModel.findOne({ user: userId });
+        const watchlistItems = userWatchlistData ? userWatchlistData.items : [];
+        console.log(watchlistItems);
+        res.status(200).json({
+            success: true,
+            data: watchlistItems
+        })
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch watchlist",
+        })
     }
 });
 

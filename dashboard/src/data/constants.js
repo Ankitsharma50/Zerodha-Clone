@@ -1,6 +1,23 @@
-export const defaultWatchlist= [
-  "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "ICICIBANK.NS",
-  "SBIN.NS", "BHARTIARTL.NS", "ITC.NS", "HINDUNILVR.NS", "LT.NS",
-  "BAJFINANCE.NS", "ASIANPAINT.NS", "MARUTI.NS", "SUNPHARMA.NS", "TITAN.NS",
-  "TATAMOTORS.NS", "KOTAKBANK.NS", "ADANIENT.NS", "NTPC.NS", "TATASTEEL.NS","ETERNAL.NS"
+export const defaultWatchlist = [
+  { symbol: "RELIANCE", name: "Reliance Industries", exchange: "NSE" },
+  { symbol: "TCS", name: "Tata Consultancy Services", exchange: "NSE" },
+  { symbol: "HDFCBANK", name: "HDFC Bank", exchange: "NSE" },
+  { symbol: "INFY", name: "Infosys", exchange: "NSE" },
+  { symbol: "ICICIBANK", name: "ICICI Bank", exchange: "NSE" },
+  { symbol: "SBIN", name: "State Bank of India", exchange: "NSE" },
+  { symbol: "BHARTIARTL", name: "Bharti Airtel", exchange: "NSE" },
+  { symbol: "ITC", name: "ITC Limited", exchange: "NSE" },
+  { symbol: "HINDUNILVR", name: "Hindustan Unilever", exchange: "NSE" },
+  { symbol: "LT", name: "Larsen & Toubro", exchange: "NSE" },
+  { symbol: "BAJFINANCE", name: "Bajaj Finance", exchange: "NSE" },
+  { symbol: "ASIANPAINT", name: "Asian Paints", exchange: "NSE" },
+  { symbol: "MARUTI", name: "Maruti Suzuki", exchange: "NSE" },
+  { symbol: "SUNPHARMA", name: "Sun Pharma", exchange: "NSE" },
+  { symbol: "TITAN", name: "Titan Company", exchange: "NSE" },
+  { symbol: "TATAMOTORS", name: "Tata Motors", exchange: "NSE" },
+  { symbol: "KOTAKBANK", name: "Kotak Mahindra Bank", exchange: "NSE" },
+  { symbol: "ADANIENT", name: "Adani Enterprises", exchange: "NSE" },
+  { symbol: "NTPC", name: "NTPC Limited", exchange: "NSE" },
+  { symbol: "TATASTEEL", name: "Tata Steel", exchange: "NSE" },
+  { symbol: "ETERNAL", name: "Eternal", exchange: "NSE" }
 ];
