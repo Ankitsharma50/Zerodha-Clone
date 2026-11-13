@@ -121,7 +121,7 @@ const Positions = () => {
                     ).toFixed(2)
                   : "0.00";
               const profClass = isProfit ? "profit" : "loss";
-              const dayClass = stock.isLoss ? "loss" : "profit";
+              const dayClass = Number(netChgPercent) < 0 ? "loss" : "profit";
 
               const qtyClass =
                 stock.qty > 0

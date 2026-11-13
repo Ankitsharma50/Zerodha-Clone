@@ -24,8 +24,6 @@ const TopBar = () => {
         const sensexData = liveQuotes.find((q) => q.symbol === "^BSESN");
 
         if (niftyData) {
-          console.log("Nifty Live Data:", niftyData);
-
           setNiftyIndex(niftyData.regularMarketPrice || niftyData.price || 0);
           setNiftyPriceChange(
             niftyData.regularMarketChange || niftyData.change || 0,
@@ -70,7 +68,7 @@ const TopBar = () => {
             <p className="index-points">{niftyIndex} </p>
             <p className="percent">
               {niftyPriceChange >= 0 ? "+" : ""}
-              {niftyPriceChange.toFixed(2)}(
+              {niftyPriceChange.toFixed(2)} (
               {niftyPercentageChange >= 0 ? "+" : ""}
               {niftyPercentageChange.toFixed(2)}%)
             </p>
@@ -82,7 +80,7 @@ const TopBar = () => {
             <p className="index-points">{sensexIndex}</p>
             <p className="percent">
               {sensexPriceChange >= 0 ? "+" : ""}
-              {sensexPriceChange.toFixed(2)}(
+              {sensexPriceChange.toFixed(2)} (
               {sensexPercentageChange >= 0 ? "+" : ""}
               {sensexPercentageChange.toFixed(2)}%)
             </p>

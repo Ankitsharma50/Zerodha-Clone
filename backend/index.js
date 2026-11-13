@@ -18,6 +18,7 @@ import { defaultWatchlist } from "../dashboard/src/data/constants.js";
 import { verifyToken } from "./middlewares/AuthMiddleware.js";
 import { startEODSettlement } from "./jobs/eodSettlement.js";
 import axiosInstance from "../dashboard/src/axiosInstance.js";
+import { fundamentalsTimeSeries } from "yahoo-finance2/modules";
 
 dotenv.config();
 const PORT = process.env.PORT || 8080;
@@ -498,6 +499,39 @@ app.post("/api/watchlist", verifyToken, async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Internal server error while adding stock"
+        });
+    }
+});
+
+app.delete("/api/watchlist/:symbol", verifyToken, async (req, res) => {
+    try {
+        const userId = req.user.id;
+        const symbolToRemove = req.params.symbol;
+
+        const updatedWatchlist = await WatchlistModel.findOneAndUpdate(
+            { user: userId },
+            { $pull: { items: { symbol: symbolToRemove } } },
+            { new: true }
+        );
+
+        if(!updatedWatchlist) {
+            return res.status(404).json({
+                success : false,
+                message: "Watchlist not found"
+            });
+        }
+
+        res.status(200).json({
+            success : true,
+            message : "Stock removed from watchlist",
+            data : updatedWatchlist
+        });
+
+    } catch (err) {
+        console.error("Error removing stock from watchlist:\n", err);
+        res.status(500).json({
+            success : false,
+            message : "Internal server error while removing stock"
         });
     }
 });

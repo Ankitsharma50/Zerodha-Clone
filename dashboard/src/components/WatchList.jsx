@@ -36,9 +36,7 @@ const WatchList = () => {
         });
 
         const liveQuotes = liveQuotesResponse.data.data;
-        console.log("Live quotes:\n",liveQuotes);
         const mergedData = userWatchlistItems.map((dbStock) => {
-          console.log(`${dbStock.symbol}${dbStock.exchange === "NSE" ? ".NS" : ".BO"}`);
           const quote = liveQuotes.find(q => q.symbol === `${dbStock.symbol}${dbStock.exchange === "NSE" ? ".NS" : ".BO"}`);
           return {
             ...dbStock,

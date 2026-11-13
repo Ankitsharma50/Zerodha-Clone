@@ -8,15 +8,15 @@ import toast from "react-hot-toast";
 function SearchItemActions({ stock }) {
   const { openOrderWindow, triggerRefresh } = useContext(OrderContext);
 
-  const handleAddToWatchlist = async (e) => {
-    e.stopPropagation(); // Prevents the dropdown from closing when clicked
+  const handleAddToWatchlist = async (evt) => {
+    evt.stopPropagation(); // Prevents the dropdown from closing when clicked
     try {
       console.log("Adding to watchlist:", stock);
       const response = await axiosInstance.post("/api/watchlist",stock);
       toast.success(response.data.message || "Successfully added to Watchlist");
       triggerRefresh();
     } catch (err) {
-      toast.error(err.response.data.message || "Not able to add");
+      toast.error(err.response.data.message || "Not able to add the stock");
     }
   };
 
