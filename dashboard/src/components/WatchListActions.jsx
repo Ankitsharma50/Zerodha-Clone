@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { OrderContext } from "./OrderContext";
 import axiosInstance from "../axiosInstance.js";
 import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 
 function WatchListActions({ stock }) {
   const { openOrderWindow, triggerRefresh } = useContext(OrderContext);
@@ -48,7 +49,6 @@ function WatchListActions({ stock }) {
             Sell
           </button>
         </Tooltip>
-        
         <Tooltip
           title="Delete (D)"
           placement="top"
@@ -66,8 +66,8 @@ function WatchListActions({ stock }) {
           arrow
           TransitionComponent={Grow}
         >
-          <button className="action">
-            <BarChartOutlined className="icon" />
+          <button className="action" onClick={(evt) => evt.stopPropagation()}>
+            <Link to={`/chart/${stock.symbol}?exchange=${stock.exchange}`}><BarChartOutlined className="icon" /></Link>
           </button>
         </Tooltip>
 

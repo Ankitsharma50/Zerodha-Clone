@@ -9,6 +9,7 @@ import WatchList from "./WatchList";
 import { OrderProvider } from "./OrderContext";
 import OrderWindow from "./OrderWindow";
 import { Toaster } from "react-hot-toast";
+import TradingChart from "./TradingChart.jsx";
 
 const Dashboard = () => {
   return (
@@ -16,7 +17,8 @@ const Dashboard = () => {
       <div className="dashboard-container">
         {/* WatchList can now access the context to trigger the pop-up by wrapping the whole dashboard-container in OrderProvider*/}
         <WatchList />
-        <div className="content">
+
+        <div className="content w-full bg-white">
           <Routes>
             <Route exact path="/" element={<Summary />} />
             <Route path="/orders" element={<Orders />} />
@@ -24,6 +26,7 @@ const Dashboard = () => {
             <Route path="/positions" element={<Positions />} />
             <Route path="/funds" element={<Funds />} />
             <Route path="/apps" element={<Apps />} />
+            <Route path="/chart/:symbol" element={<TradingChart />} />
           </Routes>
         </div>
       </div>
