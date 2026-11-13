@@ -3,7 +3,6 @@ import axiosInstance from "../axiosInstance.js";
 import { VerticalHoldingsChart } from "./VerticalHoldingsChart.jsx";
 import { OrderContext } from "./OrderContext.jsx";
 
-
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
   const { refreshKey } = useContext(OrderContext);
@@ -28,30 +27,33 @@ const Holdings = () => {
         });
         const liveQuotes = liveResponse.data.data;
         console.log(liveQuotes);
+
         // Merge the live prices into the database holdings
         const mergedHoldings = dbHoldings.map((stock) => {
-          // Find the matching live quote for this specific stock
+          // Find matching live quote
           const liveData = liveQuotes.find(
-            (quote) => {quote.symbol === `${stock.name}.NS`},
+            (quote) => quote.symbol === `${stock.name}.NS`,
           );
 
-          // Yahoo Finance usually stores the live price in regularMarketPrice
           const livePrice =
             liveData?.regularMarketPrice || liveData?.price || stock.price;
 
+          // Inject live values into the stock object
           return {
             ...stock,
-            price: livePrice, // Overwrite the static DB price with the live market price!
+            price: Number(livePrice),
+            dayChangePercent: liveData?.changePercent || 0,
+            isDown: liveData?.isDown || false,
           };
         });
+
         console.log(mergedHoldings);
         setAllHoldings(mergedHoldings);
-
       } catch (err) {
         console.error("Error fetching live holdings:\n", err);
       }
     };
-    
+
     // Fetch immediately when component mount or when refreshKey changes
     fetchLiveHoldings();
 
@@ -62,20 +64,19 @@ const Holdings = () => {
 
     // Clean up the interval when the component unmounts or before re-running
     return () => clearInterval(intervalId);
-    
   }, [refreshKey]);
 
   /* Calculate Total Investment (Avg Cost * Qty) */
   const totalInvestment = allHoldings.reduce((accumulator, stock) => {
     return accumulator + stock.avg * stock.qty;
-  }, 0); // 0 is the starting value
+  }, 0);
 
   /* Calculate Current Value (Current Price * Qty) */
   const currentValue = allHoldings.reduce((accumulator, stock) => {
     return accumulator + stock.price * stock.qty;
   }, 0);
 
-  /* Calculate P&L and Percentage */
+  /* Calculate Total P&L and Net Portfolio Percentage */
   const totalPnL = currentValue - totalInvestment;
   const pnlPercentage =
     totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
@@ -123,10 +124,23 @@ const Holdings = () => {
           </thead>
           <tbody>
             {allHoldings.map((stock, index) => {
-              const currVal = stock.price * stock.qty;
-              const isProfit = currVal - stock.avg * stock.qty >= 0.0;
+              const qty = Number(stock.qty);
+              const avg = Number(stock.avg);
+              const ltp = Number(stock.price);
+
+              const totalCost = avg * qty;
+              const currVal = ltp * qty;
+              const pnl = currVal - totalCost;
+
+              const isProfit = pnl >= 0;
               const profClass = isProfit ? "profit" : "loss";
-              const dayClass = stock.isLoss ? "loss" : "profit";
+
+              // Net Change % (total return)
+              const netChange = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+
+              // Day Change % (Market's daily movement)
+              const dayChange = Number(stock.dayChangePercent).toFixed(2);
+              const dayClass = stock.isDown ? "loss" : "profit";
 
               return (
                 <tr key={index}>
@@ -135,11 +149,9 @@ const Holdings = () => {
                   <td>{stock.avg.toFixed(2)}</td>
                   <td>{stock.price.toFixed(2)}</td>
                   <td>{currVal.toFixed(2)}</td>
-                  <td className={profClass}>
-                    {(currVal - stock.avg * stock.qty).toFixed(3)}
-                  </td>
-                  <td className={profClass}>{stock.net}</td>
-                  <td className={dayClass}>{stock.day}</td>
+                  <td className={profClass}>{pnl.toFixed(2)}</td>
+                  <td className={profClass}>{netChange.toFixed(2)}%</td>
+                  <td className={dayClass}>{dayChange}%</td>
                 </tr>
               );
             })}

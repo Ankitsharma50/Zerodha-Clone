@@ -9,8 +9,7 @@ const TopBar = () => {
   const [sensexPriceChange, setSensexPriceChange] = useState(0.0);
   const [niftyPercentageChange, setNiftyPercentageChange] = useState(0.0);
   const [sensexPercentageChange, setSensexPercentageChange] = useState(0.0);
-  const [isNiftyDown, setIsNiftyDown] = useState(false);
-  const [isSensexDown, setIsSensexDown] = useState(false);
+
   useEffect(() => {
     const getMarketIndices = async () => {
       try {
@@ -70,9 +69,9 @@ const TopBar = () => {
           <div className="flex gap-x-2">
             <p className="index-points">{niftyIndex} </p>
             <p className="percent">
-              {isNiftyDown ? "-" : "+"}
-              {niftyPriceChange.toFixed(2)} 
-              ({isNiftyDown ? "-" : "+"}
+              {niftyPriceChange >= 0 ? "+" : ""}
+              {niftyPriceChange.toFixed(2)}(
+              {niftyPercentageChange >= 0 ? "+" : ""}
               {niftyPercentageChange.toFixed(2)}%)
             </p>
           </div>
@@ -82,9 +81,9 @@ const TopBar = () => {
           <div className="flex gap-x-2">
             <p className="index-points">{sensexIndex}</p>
             <p className="percent">
-              {isSensexDown ? "-" : "+"}
-              {sensexPriceChange.toFixed(2)}
-              ({isSensexDown ? "-" : "+"}
+              {sensexPriceChange >= 0 ? "+" : ""}
+              {sensexPriceChange.toFixed(2)}(
+              {sensexPercentageChange >= 0 ? "+" : ""}
               {sensexPercentageChange.toFixed(2)}%)
             </p>
           </div>

@@ -2,14 +2,22 @@ import { MoreHoriz, Add } from "@mui/icons-material";
 import { Tooltip, Grow } from "@mui/material";
 import { useContext } from "react";
 import { OrderContext } from "./OrderContext";
+import axiosInstance from "../axiosInstance";
+import toast from "react-hot-toast";
 
 function SearchItemActions({ stock }) {
-  const { openOrderWindow } = useContext(OrderContext);
+  const { openOrderWindow, triggerRefresh } = useContext(OrderContext);
 
-  // This will be wired up to your backend in the next step
-  const handleAddToWatchlist = (e) => {
+  const handleAddToWatchlist = async (e) => {
     e.stopPropagation(); // Prevents the dropdown from closing when clicked
-    console.log("Adding to watchlist:", stock.symbol);
+    try {
+      console.log("Adding to watchlist:", stock);
+      const response = await axiosInstance.post("/api/watchlist",stock);
+      toast.success(response.data.message || "Successfully added to Watchlist");
+      triggerRefresh();
+    } catch (err) {
+      toast.error(err.response.data.message || "Not able to add");
+    }
   };
 
   return (
@@ -24,9 +32,14 @@ function SearchItemActions({ stock }) {
         </Tooltip>
 
         {/* BUY BUTTON */}
-        <Tooltip title="Buy (B)" placement="top" arrow TransitionComponent={Grow}>
-          <button 
-            className="buy" 
+        <Tooltip
+          title="Buy (B)"
+          placement="top"
+          arrow
+          TransitionComponent={Grow}
+        >
+          <button
+            className="buy"
             onClick={(e) => {
               e.stopPropagation();
               openOrderWindow(stock, "BUY");
@@ -37,7 +50,12 @@ function SearchItemActions({ stock }) {
         </Tooltip>
 
         {/* SELL BUTTON */}
-        <Tooltip title="Sell (S)" placement="top" arrow TransitionComponent={Grow}>
+        <Tooltip
+          title="Sell (S)"
+          placement="top"
+          arrow
+          TransitionComponent={Grow}
+        >
           <button
             className="sell"
             onClick={(e) => {

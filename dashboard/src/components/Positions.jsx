@@ -111,6 +111,15 @@ const Positions = () => {
               const pnl = (currentPrice - currentAvg) * stock.qty;
               const isProfit = pnl >= 0.0;
 
+              const isShort = stock.qty < 0;
+              const netChgPercent =
+                currentAvg > 0
+                  ? (
+                      ((isShort ? currentAvg - currentPrice : currentPrice - currentAvg) /
+                        currentAvg) *
+                      100
+                    ).toFixed(2)
+                  : "0.00";
               const profClass = isProfit ? "profit" : "loss";
               const dayClass = stock.isLoss ? "loss" : "profit";
 
@@ -151,7 +160,6 @@ const Positions = () => {
                     {currentAvg.toFixed(2)}
                   </td>
 
-                  {/* 4. Safe price rendering */}
                   <td className="!text-right px-4 text-sm text-[#424242]">
                     {currentPrice.toFixed(2)}
                   </td>
@@ -161,7 +169,8 @@ const Positions = () => {
                     {pnl.toFixed(2)}
                   </td>
                   <td className={`!text-right px-4 text-sm ${dayClass}`}>
-                    {stock.day || "0.00"}
+                    {isProfit ? "+" : ""}
+                    {netChgPercent}%
                   </td>
                 </tr>
               );

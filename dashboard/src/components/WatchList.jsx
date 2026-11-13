@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import axiosInstance from "../axiosInstance.js";
 import WatchListItem from "./WatchListItem.jsx";
 import SearchResultItem from "./SearchResultItem.jsx";
+import { OrderContext } from "./OrderContext.jsx";
 import debounce from "lodash.debounce";
 
 const WatchList = () => {
@@ -9,34 +10,51 @@ const WatchList = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
+  const { refreshKey } = useContext(OrderContext);
 
   useEffect(() => {
     const fetchWatchListSymbols = async () => {
       try {
         const response = await axiosInstance.get("/api/watchlist");
         const userWatchlistItems = response.data.data;
-        const symbols = userWatchlistItems.map((stock) => {
-          return stock.symbol + ".NS";
-        });
-        return symbols;
-      } catch (error) {
-        console.error("Error in fetching symbols from user's watchlist");
+        return userWatchlistItems;
+      } catch (err) {
+        console.error("Error in fetching symbols from user's watchlist.\n",err);
       }
     };
 
     const fetchWatchList = async () => {
       try {
-        const symbols = await fetchWatchListSymbols();
-        const response = await axiosInstance.post("/api/quotes", {
+        
+        const userWatchlistItems = await fetchWatchListSymbols();
+        const symbols = userWatchlistItems.map((stock) => {
+          return stock.symbol + (stock.exchange === "NSE" ? ".NS" : ".BO");
+        });
+
+        const liveQuotesResponse = await axiosInstance.post("/api/quotes", {
           symbols: symbols,
         });
-        setLiveData(response.data.data);
+
+        const liveQuotes = liveQuotesResponse.data.data;
+        console.log("Live quotes:\n",liveQuotes);
+        const mergedData = userWatchlistItems.map((dbStock) => {
+          console.log(`${dbStock.symbol}${dbStock.exchange === "NSE" ? ".NS" : ".BO"}`);
+          const quote = liveQuotes.find(q => q.symbol === `${dbStock.symbol}${dbStock.exchange === "NSE" ? ".NS" : ".BO"}`);
+          return {
+            ...dbStock,
+            price: quote ? quote.price : "N/A",
+            change: quote ? quote.change : 0,
+            changePercent: quote ? quote.changePercent : 0,
+            isDown : quote ? quote.change < 0 : false,
+          }
+        });
+        setLiveData(mergedData);
       } catch (err) {
         console.error("Error in fetching live watchlist data\n", err);
       }
     };
     fetchWatchList();
-  }, []);
+  }, [refreshKey]);
 
   // Debounced Search Function
   const fetchSearchResults = async (query) => {

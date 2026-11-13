@@ -23,12 +23,12 @@ function WatchListItem({ stock }) {
         <div className="itemInfo flex items-center gap-1">
           <span className="text-xs text-[#888] w-16 text-right">
             {stock.isDown ? "" : "+"}
-            {stock.change.toFixed(2)}&#8377;
+            {typeof stock.change === "number" ? stock.change.toFixed(2) : 0}&#8377;
           </span>
 
           <span className="percent w-16 text-right text-xs">
             {stock.isDown ? "" : "+"}
-            {stock.changePercent.toFixed(2)}%
+            {typeof stock.changePercent === "number" ? stock.changePercent.toFixed(2) : 0}%
           </span>
           
           <span className="w-4 flex justify-center">
@@ -39,8 +39,8 @@ function WatchListItem({ stock }) {
             )}
           </span>
           
-          <span className="price w-16 text-right">
-            {stock.price.toFixed(2)}
+          <span className={`price w-16 text-right font-normal ${stock.isDown ? "down" : "up"}`}>
+            {typeof stock.price === "number" ? stock.price.toFixed(2) : stock.price}
           </span>
         </div>
       </div>
