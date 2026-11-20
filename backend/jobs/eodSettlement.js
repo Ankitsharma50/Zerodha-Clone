@@ -42,7 +42,6 @@ const startEODSettlement = () => {
             }
 
             await PositionsModel.deleteMany({});
-            await OrdersModel.deleteMany({});
             console.log("Midnight Settlement Complete. Positions table cleared.");
         } catch (err) {
             console.error("Critical Error in Settlement Engine:", err);

@@ -2,13 +2,51 @@ import axiosInstance from "../axiosInstance.js";
 import { useState, useEffect, useContext } from "react";
 import { OrderContext } from "./OrderContext.jsx";
 
+const isToday = (dateString) => {
+  if (!dateString) return false;
+  const orderDate = new Date(dateString);
+  const today = new Date();
+  return (
+    orderDate.getDate() === today.getDate() &&
+    orderDate.getMonth() === today.getMonth() &&
+    orderDate.getFullYear() === today.getFullYear()
+  );
+};
+
+const formatDateTime = (dateString, showDate = false) => {
+  if (!dateString) return "--";
+  const date = new Date(dateString);
+  const options = showDate
+    ? {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }
+    : {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      };
+  return date.toLocaleString("en-IN", options);
+};
+
 const Orders = () => {
   const [allOrders, setAllOrders] = useState([]);
   const { refreshKey } = useContext(OrderContext);
+  const [ordersTabState, setOrdersTabState] = useState("today"); // "all" || "today"
+
   useEffect(() => {
+    // The interceptor will add the baseURL : "http://localhost:8080/"
     axiosInstance
-      .get("/allOrders") // The interceptor will add the baseURL : "http://localhost:8080/"
+      .get("/allOrders")
       .then((response) => {
+        const orders = response.data;
+        const sortedOrders = orders.sort((orderA, orderB) => new Date(orderA.createdAt) - new Date(orderB.createdAt));
         setAllOrders(response.data);
       })
       .catch((err) => console.error(err))
@@ -17,15 +55,36 @@ const Orders = () => {
       });
   }, [refreshKey]);
 
+  const todaysOrders = allOrders.filter((order) => {
+    return isToday(order.createdAt);
+  });
+  const displayedOrders = ordersTabState === "all" ? allOrders : todaysOrders;
+
   return (
     <div className="max-w-6xl h-fit">
-      <h3 className="text-xl font-thin text-[#424242] px-2.5 py-5">
-        Orders ({allOrders.length})
-      </h3>
+      <div className="max-w flex justify-between items-end">
+        <h3 className="text-xl font-thin text-[#424242] px-2.5 py-5">
+          Orders ({displayedOrders.length})
+        </h3>
+        <button
+          onClick={() =>
+            setOrdersTabState((prev) => (prev === "today" ? "all" : "today"))
+          }
+          className="w-[110px] h-[30px] my-5 flex items-center justify-center text-xs font-medium rounded-sm bg-[#f4f4f4] text-[#424242] border border-[#bbb] hover:bg-[#eaeaea] cursor-pointer transition-colors"
+        >
+          {ordersTabState === "today"
+            ? `Show all orders`
+            : `Show today's (${todaysOrders.length})`}
+        </button>
+      </div>
 
-      {allOrders.length === 0 ? (
+      {displayedOrders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-[#a8a8a8]">
-          <p className="text-lg">You haven't placed any orders today</p>
+          <p className="text-lg">
+            {ordersTabState === "today"
+              ? `You haven't placed any orders today`
+              : `You haven't placed any orders yet`}
+          </p>
         </div>
       ) : (
         <table className="w-full h-max border-t-[0.5px] border-b-[0.5px] border-[#ddd] table-auto border-collapse">
@@ -52,20 +111,16 @@ const Orders = () => {
             </tr>
           </thead>
           <tbody>
-            {allOrders.map((order, index) => {
+            {displayedOrders.map((order, index) => {
               const orderName = order.name;
               const orderType = order.mode;
               const orderQty = order.qty;
               const orderPrice = order.price;
               const orderProduct = order.product;
-              const orderTime = order.createdAt
-                ? new Date(order.createdAt).toLocaleTimeString("en-IN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    second: "2-digit",
-                    hour12: false,
-                  })
-                : "--";
+              const orderTime = formatDateTime(
+                order.createdAt,
+                ordersTabState === "all",
+              );
               return (
                 <tr
                   key={index}
