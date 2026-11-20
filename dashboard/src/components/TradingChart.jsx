@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams, Link } from "react-router-dom";
+import {
+  useParams,
+  useSearchParams,
+  useNavigate,
+  Link,
+} from "react-router-dom";
 import { createChart, CandlestickSeries } from "lightweight-charts";
 import axiosInstance from "../axiosInstance.js";
 
 const TradingChart = () => {
   const chartContainerRef = useRef();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null); // Added error state
 
@@ -82,12 +88,13 @@ const TradingChart = () => {
           {symbol}{" "}
           <span className="text-sm font-normal text-gray-500">{exchange}</span>
         </h2>
-        <Link
-          to="/"
-          className="text-gray-500 hover:text-[#FF5722] transition-colors"
+        <button
+          onClick={() => navigate(-1)}
+          className="text-gray-500 hover:text-[#ff5622f4] transition-colors cursor-pointer bg-transparent border-none"
+          title="Close chart"
         >
           <i className="fa-solid fa-xmark fa-lg"></i>
-        </Link>
+        </button>
       </div>
 
       {/* Forced the container to fill all available space */}

@@ -46,7 +46,7 @@ const Orders = () => {
       .get("/allOrders")
       .then((response) => {
         const orders = response.data;
-        const sortedOrders = orders.sort((orderA, orderB) => new Date(orderA.createdAt) - new Date(orderB.createdAt));
+        const sortedOrders = orders.sort((orderA, orderB) => new Date(orderB.createdAt) - new Date(orderA.createdAt));
         setAllOrders(response.data);
       })
       .catch((err) => console.error(err))

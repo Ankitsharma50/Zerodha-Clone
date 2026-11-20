@@ -1,36 +1,32 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const Menu = () => {
-  const [selectedOption, setSelectedOption] = useState(0);
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const location = useLocation();
+  const currentPath = location.pathname;
 
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    //Check if the URL has data from the login page
     const urlParams = new URLSearchParams(window.location.search);
     const urlToken = urlParams.get("token");
     const urlUsername = urlParams.get("username");
     const urlEmail = urlParams.get("email");
 
     if (urlToken && urlUsername) {
-      //Save it to Port 5174's local storage
       localStorage.setItem("token", urlToken);
       localStorage.setItem("username", urlUsername);
       localStorage.setItem("email", urlEmail);
 
-      //Set the state to update the Menu UI
       setIsLoggedIn(true);
       setUsername(urlUsername);
       setEmail(urlEmail);
 
-      //Clean the URL so the long token disappears from the address bar
       window.history.replaceState(null, "", window.location.pathname);
     } else {
-      // If there's no URL data, just check standard local storage like normal
       const token = localStorage.getItem("token");
       const storedUsername = localStorage.getItem("username");
       const storedEmail = localStorage.getItem("email");
@@ -42,10 +38,6 @@ const Menu = () => {
       }
     }
   }, []);
-
-  const handleOptionClick = (index) => {
-    setSelectedOption(index);
-  };
 
   const handleProfileClick = () => {
     setIsProfileDropdownOpen(!isProfileDropdownOpen);
@@ -76,67 +68,63 @@ const Menu = () => {
       <div className="menus">
         <ul>
           <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/"
-              onClick={() => handleOptionClick(0)}
-            >
-              <p className={selectedOption === 0 ? activeMenuClass : menuClass}>
+            <Link style={{ textDecoration: "none" }} to="/">
+              <p className={currentPath === "/" ? activeMenuClass : menuClass}>
                 Dashboard
               </p>
             </Link>
           </li>
           <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/orders"
-              onClick={() => handleOptionClick(1)}
-            >
-              <p className={selectedOption === 1 ? activeMenuClass : menuClass}>
+            <Link style={{ textDecoration: "none" }} to="/orders">
+              <p
+                className={
+                  currentPath === "/orders" ? activeMenuClass : menuClass
+                }
+              >
                 Orders
               </p>
             </Link>
           </li>
           <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/holdings"
-              onClick={() => handleOptionClick(2)}
-            >
-              <p className={selectedOption === 2 ? activeMenuClass : menuClass}>
+            <Link style={{ textDecoration: "none" }} to="/holdings">
+              <p
+                className={
+                  currentPath === "/holdings" ? activeMenuClass : menuClass
+                }
+              >
                 Holdings
               </p>
             </Link>
           </li>
           <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/positions"
-              onClick={() => handleOptionClick(3)}
-            >
-              <p className={selectedOption === 3 ? activeMenuClass : menuClass}>
+            <Link style={{ textDecoration: "none" }} to="/positions">
+              <p
+                className={
+                  currentPath === "/positions" ? activeMenuClass : menuClass
+                }
+              >
                 Positions
               </p>
             </Link>
           </li>
           <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/funds"
-              onClick={() => handleOptionClick(4)}
-            >
-              <p className={selectedOption === 4 ? activeMenuClass : menuClass}>
+            <Link style={{ textDecoration: "none" }} to="/funds">
+              <p
+                className={
+                  currentPath === "/funds" ? activeMenuClass : menuClass
+                }
+              >
                 Funds
               </p>
             </Link>
           </li>
           <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/apps"
-              onClick={() => handleOptionClick(5)}
-            >
-              <p className={selectedOption === 5 ? activeMenuClass : menuClass}>
+            <Link style={{ textDecoration: "none" }} to="/apps">
+              <p
+                className={
+                  currentPath === "/apps" ? activeMenuClass : menuClass
+                }
+              >
                 Apps
               </p>
             </Link>
@@ -182,9 +170,8 @@ const Menu = () => {
                 zIndex: 50,
                 cursor: "default",
               }}
-              onClick={(e) => e.stopPropagation()} // Prevents closing when clicking inside the menu
+              onClick={(e) => e.stopPropagation()}
             >
-              {/* 1. Username, Email, and Close Icon Block */}
               <div
                 style={{
                   padding: "15px",
@@ -192,10 +179,9 @@ const Menu = () => {
                   position: "relative",
                 }}
               >
-                {/* The Cross Icon Button */}
                 <button
                   onClick={(e) => {
-                    e.stopPropagation(); // Stops the click from triggering the main profile button
+                    e.stopPropagation();
                     setIsProfileDropdownOpen(false);
                   }}
                   style={{
