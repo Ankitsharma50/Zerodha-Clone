@@ -1,4 +1,114 @@
+import { useEffect, useState, useContext } from "react";
+import axiosInstance from "../axiosInstance.js";
+import { OrderContext } from "./OrderContext.jsx";
+
+const formatCompact = (num) => {
+  const abs = Math.abs(num);
+  const sign = num < 0 ? "-" : "";
+
+  if (abs >= 10000000) return `${sign}${(abs / 10000000).toFixed(2)}Cr`;
+  if (abs >= 100000) return `${sign}${(abs / 100000).toFixed(2)}L`;
+  if (abs >= 1000) return `${sign}${(abs / 1000).toFixed(2)}k`;
+  return `${sign}${abs.toFixed(2)}`;
+};
+
 const Summary = () => {
+  const [walletBalance, setWalletBalance] = useState(0);
+  const [holdings, setHoldings] = useState([]);
+  const [positions, setPositions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const {refreshKey} = useContext(OrderContext);
+
+  useEffect(() => {
+    const fetchSummaryData = async () => {
+      try {
+        const [walletRes, holdingsRes, positionsRes] = await Promise.all([
+          axiosInstance.get("/wallet"),
+          axiosInstance.get("/allHoldings"),
+          axiosInstance.get("/allPositions"),
+        ]);
+
+        if (walletRes.data?.success) {
+          setWalletBalance(Number(walletRes.data.balance) || 0);
+        }
+
+        const dbHoldings = Array.isArray(holdingsRes.data)
+          ? holdingsRes.data
+          : [];
+
+        if (dbHoldings.length > 0) {
+          const symbols = dbHoldings.map((stock) => `${stock.name}.NS`);
+          const liveResponse = await axiosInstance.post("/api/quotes", {
+            symbols,
+          });
+          const liveQuotes = liveResponse.data?.data || [];
+
+          const mergedHoldings = dbHoldings.map((stock) => {
+            const liveData = liveQuotes.find(
+              (quote) => quote.symbol === `${stock.name}.NS`
+            );
+            const livePrice =
+              liveData?.regularMarketPrice || liveData?.price || stock.price;
+
+            return {
+              ...stock,
+              price: Number(livePrice),
+            };
+          });
+
+          setHoldings(mergedHoldings);
+        } else {
+          setHoldings([]);
+        }
+
+        setPositions(Array.isArray(positionsRes.data) ? positionsRes.data : []);
+      } catch (err) {
+        console.error("Error fetching summary data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSummaryData();
+
+    const intervalId = setInterval(() => {
+      fetchSummaryData();
+    }, 10000);
+
+    return () => clearInterval(intervalId);
+  }, [refreshKey]);
+
+  // Equity calculations
+  const marginsUsed = positions.reduce(
+    (sum, pos) => sum + Math.abs(Number(pos.qty) || 0) * (Number(pos.avg) || 0),
+    0
+  );
+  const openingBalance = walletBalance + marginsUsed;
+
+  // Holdings calculations
+  const totalInvestment = holdings.reduce(
+    (sum, item) => sum + (Number(item.avg) || 0) * (Number(item.qty) || 0),
+    0
+  );
+  const currentValue = holdings.reduce(
+    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0),
+    0
+  );
+  const totalPnL = currentValue - totalInvestment;
+  const pnlPercent =
+    totalInvestment > 0 ? (totalPnL / totalInvestment) * 100 : 0;
+  const isProfit = totalPnL >= 0;
+
+  if (loading) {
+    return (
+      <div className="username">
+        <h6>Hi, {localStorage.getItem("username") || "User"}!</h6>
+        <hr className="divider" />
+        <p className="text-sm text-gray-500 mt-4">Loading portfolio summary...</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="username">
@@ -8,22 +118,22 @@ const Summary = () => {
 
       <div className="section">
         <span>
-          <p>Equity</p>
+          <p className="text-[#444]"><i className="fa-sharp fa-solid fa-chart-pie text-[#666]"></i>&nbsp;&nbsp;Equity</p>
         </span>
 
         <div className="data">
           <div className="first">
-            <h3>3.74k</h3>
+            <h3>{formatCompact(walletBalance)}</h3>
             <p>Margin available</p>
           </div>
           <hr />
 
           <div className="second">
             <p>
-              Margins used <span>0</span>{" "}
+              Margins used <span>{formatCompact(marginsUsed)}</span>
             </p>
             <p>
-              Opening balance <span>3.74k</span>{" "}
+              Opening balance <span>{formatCompact(openingBalance)}</span>
             </p>
           </div>
         </div>
@@ -32,13 +142,17 @@ const Summary = () => {
 
       <div className="section">
         <span>
-          <p>Holdings (13)</p>
+          <p className="text-[#444]"><i className="fa-solid fa-briefcase text-[#666]"></i>&nbsp;&nbsp;Holdings ({holdings.length})</p>
         </span>
 
         <div className="data">
           <div className="first">
-            <h3 className="profit">
-              1.55k <small>+5.20%</small>{" "}
+            <h3 className={isProfit ? "profit" : "loss"}>
+              {formatCompact(totalPnL)}{" "}
+              <small>
+                {isProfit ? "+" : ""}
+                {pnlPercent.toFixed(2)}%
+              </small>
             </h3>
             <p>P&L</p>
           </div>
@@ -46,10 +160,10 @@ const Summary = () => {
 
           <div className="second">
             <p>
-              Current Value <span>31.43k</span>{" "}
+              Current Value <span>{formatCompact(currentValue)}</span>
             </p>
             <p>
-              Investment <span>29.88k</span>{" "}
+              Investment <span>{formatCompact(totalInvestment)}</span>
             </p>
           </div>
         </div>

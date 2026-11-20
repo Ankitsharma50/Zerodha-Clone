@@ -507,7 +507,7 @@ hr {
 
 .section span p {
   display: inline-block;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   font-weight: 300;
 }
 
@@ -547,12 +547,12 @@ hr {
 }
 
 .data hr {
-  border-left: 0.6px solid rgb(243, 242, 242);
-  height: 70px;
+  border-left: 0.6px solid #ddd;
+  height: 80px;
 }
 
 .data .second p {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: rgb(136, 136, 136);
   margin-bottom: 10px;
   white-space: nowrap;

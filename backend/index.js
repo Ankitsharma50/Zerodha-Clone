@@ -18,6 +18,7 @@ import { defaultWatchlist } from "../dashboard/src/data/constants.js";
 import { verifyToken } from "./middlewares/AuthMiddleware.js";
 import { startEODSettlement } from "./jobs/eodSettlement.js";
 import axiosInstance from "../dashboard/src/axiosInstance.js";
+import { fundamentalsTimeSeries } from "yahoo-finance2/modules";
 
 dotenv.config();
 const PORT = process.env.PORT || 8080;
@@ -101,6 +102,88 @@ app.get("/wallet", verifyToken, async (req, res) => {
         res.status(200).json({ success: true, balance: userWallet.balance });
     } catch (err) {
         res.status(500).json({ success: false, message: "Failed to fetch wallet", error: err.message });
+    }
+});
+
+app.post("/wallet/add", verifyToken, async (req, res) => {
+    try {
+        const amount = Number(req.body.amount);
+        const userId = req.user.id;
+
+        if (!amount || amount <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid amount",
+            });
+        }
+
+        const userWallet = await WalletsModel.findOne({ user: userId });
+        if (!userWallet) {
+            return res.status(400).json({
+                success: false,
+                message: "Wallet not found",
+            });
+        }
+
+        userWallet.balance += amount;
+        await userWallet.save();
+
+        res.status(200).json({
+            success: true,
+            message: `₹${amount.toLocaleString("en-IN")} added successfully`,
+            balance: userWallet.balance,
+        })
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to add funds",
+            error: err.message,
+        })
+    }
+
+});
+
+app.post("/wallet/withdraw", verifyToken, async (req, res) => {
+    try {
+        const amount = Number(req.body.amount);
+        const userId = req.user.id;
+
+        if (!amount || amount <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter a valid amount",
+            });
+        }
+
+        const userWallet = await WalletsModel.findOne({ user: userId });
+        if (!userWallet) {
+            return res.status(400).json({
+                success: false,
+                message: "Wallet not found",
+            });
+        }
+
+        if (userWallet.balance < amount) {
+            return res.status(400).json({
+                success: false,
+                message: `Insufficient balance. Available balance: ₹${userWallet.balance.toFixed(2)} `,
+            })
+        }
+
+        userWallet.balance -= amount;
+        await userWallet.save();
+
+        res.status(200).json({
+            success: true,
+            message: `₹${amount.toLocaleString("en-IN")} withdrawn successfully`,
+            balance: userWallet.balance,
+        })
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to withdraw funds",
+            error: err.message,
+        })
     }
 });
 
@@ -513,71 +596,71 @@ app.delete("/api/watchlist/:symbol", verifyToken, async (req, res) => {
             { new: true }
         );
 
-        if(!updatedWatchlist) {
+        if (!updatedWatchlist) {
             return res.status(404).json({
-                success : false,
+                success: false,
                 message: "Watchlist not found"
             });
         }
 
         res.status(200).json({
-            success : true,
-            message : "Stock removed from watchlist",
-            data : updatedWatchlist
+            success: true,
+            message: "Stock removed from watchlist",
+            data: updatedWatchlist
         });
 
     } catch (err) {
         console.error("Error removing stock from watchlist:\n", err);
         res.status(500).json({
-            success : false,
-            message : "Internal server error while removing stock"
+            success: false,
+            message: "Internal server error while removing stock"
         });
     }
 });
 
 app.get("/api/historical/:symbol", async (req, res) => {
-  try {
-    const { symbol } = req.params;
-    const { exchange } = req.query;
+    try {
+        const { symbol } = req.params;
+        const { exchange } = req.query;
 
-    // Determine the correct suffix (.NS or .BO)
-    const suffix = exchange === "BSE" ? ".BO" : ".NS";
-    const querySymbol = `${symbol}${suffix}`;
+        // Determine the correct suffix (.NS or .BO)
+        const suffix = exchange === "BSE" ? ".BO" : ".NS";
+        const querySymbol = `${symbol}${suffix}`;
 
-    // Calculate the start date (period1) - exactly 1 year ago
-    const oneYearAgo = new Date();
-    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-    const period1 = oneYearAgo.toISOString().split('T')[0];
-    const period2 = Date.now();
+        // Calculate the start date (period1) - exactly 1 year ago
+        const oneYearAgo = new Date();
+        oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+        const period1 = oneYearAgo.toISOString().split('T')[0];
+        const period2 = Date.now();
 
-    // Fetch daily candles from Yahoo Finance
-    const result = await yahooFinance.historical(querySymbol, {
-      period1: period1,
-      period2: period2,
-      interval: '1d', 
-    });
+        // Fetch daily candles from Yahoo Finance
+        const result = await yahooFinance.historical(querySymbol, {
+            period1: period1,
+            period2: period2,
+            interval: '1d',
+        });
 
-    // Format data perfectly for lightweight-charts
-    const formattedData = result.map((item) => ({
-      // TradingView expects string dates 'YYYY-MM-DD' for daily charts
-      time: item.date.toISOString().split('T')[0],
-      open: item.open,
-      high: item.high,
-      low: item.low,
-      close: item.close,
-    }));
+        // Format data perfectly for lightweight-charts
+        const formattedData = result.map((item) => ({
+            // TradingView expects string dates 'YYYY-MM-DD' for daily charts
+            time: item.date.toISOString().split('T')[0],
+            open: item.open,
+            high: item.high,
+            low: item.low,
+            close: item.close,
+        }));
 
-    res.status(200).json({
-      success: true,
-      data: formattedData,
-    });
-  } catch (err) {
-    console.error("Error fetching historical data:\n", err);
-    res.status(500).json({ 
-      success: false, 
-      message: "Server error fetching chart data" 
-    });
-  }
+        res.status(200).json({
+            success: true,
+            data: formattedData,
+        });
+    } catch (err) {
+        console.error("Error fetching historical data:\n", err);
+        res.status(500).json({
+            success: false,
+            message: "Server error fetching chart data"
+        });
+    }
 });
 
 app.listen(PORT, () => {
