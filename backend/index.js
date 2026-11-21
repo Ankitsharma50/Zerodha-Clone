@@ -623,8 +623,12 @@ app.get("/api/historical/:symbol", async (req, res) => {
         const { symbol } = req.params;
         const { exchange } = req.query;
 
-        // Determine the correct suffix (.NS or .BO)
-        const suffix = exchange === "BSE" ? ".BO" : ".NS";
+        /* 
+            Determine the correct suffix. 
+            If the symbol is ^NSEI or ^BSESN don't append any suffix 
+            else use (.NS or .BO) according to the exchange 
+        */
+        const suffix = symbol.startsWith('^') ? "" : (exchange === "BSE" ? ".BO" : ".NS");
         const querySymbol = `${symbol}${suffix}`;
 
         // Calculate the start date (period1) - exactly 1 year ago

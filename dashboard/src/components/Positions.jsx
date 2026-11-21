@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import axiosInstance from "../axiosInstance.js";
 import { OrderContext } from "./OrderContext.jsx";
+import PositionsChart from "./PositionsChart.jsx";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
@@ -194,6 +195,7 @@ const Positions = () => {
           </tfoot>
         </table>
       </div>
+      <PositionsChart positions={allPositions} height={240}/>
     </>
   );
 };
