@@ -16,7 +16,7 @@ import { WalletsModel } from "./models/WalletsModel.js";
 import { WatchlistModel } from "./models/WatchlistModel.js";
 import { defaultWatchlist } from "../dashboard/src/data/constants.js";
 import { verifyToken } from "./middlewares/AuthMiddleware.js";
-import { startEODSettlement } from "./jobs/eodSettlement.js";
+import { runEodSettlement, startEODSettlement } from "./jobs/eodSettlement.js";
 import axiosInstance from "../dashboard/src/axiosInstance.js";
 import { fundamentalsTimeSeries } from "yahoo-finance2/modules";
 
@@ -674,9 +674,10 @@ app.listen(PORT, () => {
     mongoose.connect(dbUrl)
         .then(() => console.log("DB is successfully connected"))
         .catch((err) => console.log("MongoDB connection error: ", err));
-
-    //Initialize the midnight settlement job only after DB is ready
-    startEODSettlement();
+    
+    // Initialize the midnight settlement job only after DB is ready 
+    runEodSettlement(); // Catch-up immediately if midnight was missed
+    startEODSettlement(); // Schedule future midnight runs while awake
 });
 
 

@@ -14,6 +14,6 @@ const PositionsSchema = new Schema({
     net: String,
     day: String,
     isLoss: Boolean,
-});
+},{timestamps: true});
 
 export { PositionsSchema }
