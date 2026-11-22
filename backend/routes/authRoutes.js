@@ -6,7 +6,7 @@ import LocalStrategy from "passport-local";
 import { UsersModel } from "../models/UsersModel.js";
 import { WalletsModel } from "../models/WalletsModel.js";
 import { WatchlistModel } from "../models/WatchlistModel.js";
-import { defaultWatchlist } from "../../dashboard/src/data/constants.js";
+import { defaultWatchlist } from "../data/constants.js";
 
 const router = express.Router();
 
