@@ -95,7 +95,7 @@ const runEodSettlement = async () => {
 };
 
 const startEODSettlement = () => {
-    cron.schedule("0 0 * * *", runEodSettlement, {
+    cron.schedule("0 1 0 * * *", runEodSettlement, {
         timezone: "Asia/Kolkata",
     });
     console.log("Midnight Settlement Cron Job initialized.");

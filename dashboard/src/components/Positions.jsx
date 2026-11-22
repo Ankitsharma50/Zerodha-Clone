@@ -73,7 +73,7 @@ const Positions = () => {
       <h3 className="text-xl font-thin text-[#424242] px-4 py-4">
         Positions ({allPositions.length})
       </h3>
-      <div className="order-table">
+      <div className="order-table mb-5">
         <table className="w-full table-fixed border-t-[0.5px] border-[#eee]">
           <thead className="border-b-[0.5px] border-[#eee] h-[50px]">
             <tr>
