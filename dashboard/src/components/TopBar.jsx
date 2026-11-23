@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import axiosInstance from "../axiosInstance.js";
 import Menu from "./Menu";
 
-const TopBar = () => {
+const TopBar = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
   const [niftyIndex, setNiftyIndex] = useState(0.0);
   const [sensexIndex, setSensexIndex] = useState(0.0);
   const [niftyPriceChange, setNiftyPriceChange] = useState(0.0);
@@ -88,7 +88,10 @@ const TopBar = () => {
         </div>
       </div>
 
-      <Menu />
+      <Menu
+        isWatchlistOpen={isWatchlistOpen}
+        setIsWatchlistOpen={setIsWatchlistOpen}
+      />
     </div>
   );
 };

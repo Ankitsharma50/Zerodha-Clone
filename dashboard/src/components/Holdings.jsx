@@ -108,8 +108,8 @@ const Holdings = () => {
   return (
     <>
       <h3 className="title">Holdings ({allHoldings.length})</h3>
-      <div className="order-table">
-        <table>
+      <div className="order-table overflow-x-auto">
+        <table className="min-w-[560px]">
           <thead>
             <tr>
               <th>Instrument</th>

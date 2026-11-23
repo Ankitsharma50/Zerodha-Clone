@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-const Menu = () => {
+const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
   const location = useLocation();
   const currentPath = location.pathname;
 
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -40,7 +41,13 @@ const Menu = () => {
   }, []);
 
   const handleProfileClick = () => {
-    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+    setIsMobileMenuOpen(false);
+    setIsProfileDropdownOpen((prev) => !prev);
+  };
+
+  const handleMobileMenuClick = () => {
+    setIsProfileDropdownOpen(false);
+    setIsMobileMenuOpen((prev) => !prev);
   };
 
   const handleLogout = () => {
@@ -58,81 +65,56 @@ const Menu = () => {
   const menuClass = "menu";
   const activeMenuClass = "menu selected";
 
+  const navLinks = [
+    { path: "/", label: "Dashboard" },
+    { path: "/orders", label: "Orders" },
+    { path: "/holdings", label: "Holdings" },
+    { path: "/positions", label: "Positions" },
+    { path: "/funds", label: "Funds" },
+    { path: "/apps", label: "Apps" },
+  ];
+
   return (
     <div className="menu-container">
-      <img
-        src="/assets/logo.png"
-        style={{ width: "auto", height: "16px" }}
-        alt="logo"
-      />
-      <div className="menus">
-        <ul>
-          <li>
-            <Link style={{ textDecoration: "none" }} to="/">
-              <p className={currentPath === "/" ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link style={{ textDecoration: "none" }} to="/orders">
-              <p
-                className={
-                  currentPath === "/orders" ? activeMenuClass : menuClass
-                }
-              >
-                Orders
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link style={{ textDecoration: "none" }} to="/holdings">
-              <p
-                className={
-                  currentPath === "/holdings" ? activeMenuClass : menuClass
-                }
-              >
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link style={{ textDecoration: "none" }} to="/positions">
-              <p
-                className={
-                  currentPath === "/positions" ? activeMenuClass : menuClass
-                }
-              >
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link style={{ textDecoration: "none" }} to="/funds">
-              <p
-                className={
-                  currentPath === "/funds" ? activeMenuClass : menuClass
-                }
-              >
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link style={{ textDecoration: "none" }} to="/apps">
-              <p
-                className={
-                  currentPath === "/apps" ? activeMenuClass : menuClass
-                }
-              >
-                Apps
-              </p>
-            </Link>
-          </li>
-        </ul>
-        <hr />
+      <div className="flex items-center gap-3">
+        {/* Watchlist toggle button (visible on tablet/mobile <= 1024px) */}
+        <button
+          className="mobile-watchlist-btn"
+          onClick={() => setIsWatchlistOpen(!isWatchlistOpen)}
+          title="Toggle Watchlist"
+        >
+          <i className="fa-solid fa-chart-line"></i>
+          <span>Watchlist</span>
+        </button>
 
-        {/* Profile Section */}
+        <img
+          src="/assets/logo.png"
+          style={{ width: "auto", height: "16px" }}
+          alt="logo"
+        />
+      </div>
+
+      <div className="menus">
+        {/* Desktop & Tablet Nav Links */}
+        <ul className="desktop-nav">
+          {navLinks.map((item) => (
+            <li key={item.path}>
+              <Link style={{ textDecoration: "none" }} to={item.path}>
+                <p
+                  className={
+                    currentPath === item.path ? activeMenuClass : menuClass
+                  }
+                >
+                  {item.label}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <hr className="desktop-divider" />
+
+        {/* Profile Section (Avatar + Username + Dropdown) */}
         <div
           className="profile"
           onClick={handleProfileClick}
@@ -153,6 +135,7 @@ const Menu = () => {
           >
             {isLoggedIn && username ? username : "USERID"}
           </p>
+
           {isProfileDropdownOpen && (
             <div
               style={{
@@ -167,7 +150,7 @@ const Menu = () => {
                 boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
                 display: "flex",
                 flexDirection: "column",
-                zIndex: 50,
+                zIndex: 110,
                 cursor: "default",
               }}
               onClick={(e) => e.stopPropagation()}
@@ -284,7 +267,36 @@ const Menu = () => {
             </div>
           )}
         </div>
+
+        {/* Hamburger button (visible on mobile <= 768px) */}
+        <button
+          className="hamburger-btn"
+          onClick={handleMobileMenuClick}
+          aria-label="Toggle Menu"
+        >
+          <i
+            className={`fa-solid ${isMobileMenuOpen ? "fa-xmark" : "fa-bars"}`}
+          ></i>
+        </button>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {isMobileMenuOpen && (
+        <div className="mobile-nav-dropdown">
+          {navLinks.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`mobile-nav-link ${
+                currentPath === item.path ? "active" : ""
+              }`}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -36,10 +36,13 @@ const Funds = () => {
         setWalletBalance(Number(walletRes.data.balance) || 0);
       }
 
-      const positions = Array.isArray(positionsRes.data) ? positionsRes.data : [];
+      const positions = Array.isArray(positionsRes.data)
+        ? positionsRes.data
+        : [];
       const totalUsed = positions.reduce(
-        (sum, pos) => sum + Math.abs(Number(pos.qty) || 0) * (Number(pos.avg) || 0),
-        0
+        (sum, pos) =>
+          sum + Math.abs(Number(pos.qty) || 0) * (Number(pos.avg) || 0),
+        0,
       );
       setUsedMargin(totalUsed);
     } catch (err) {
@@ -97,218 +100,228 @@ const Funds = () => {
       }
     } catch (err) {
       setError(err.response?.data?.message || "Transaction failed. Try again.");
-      toast.error(err.response?.data?.message || "Transaction failed. Try again.");
+      toast.error(
+        err.response?.data?.message || "Transaction failed. Try again.",
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
+  const equityRows = [
+    {
+      label: "Available margin",
+      value: formatINR(walletBalance),
+      highlight: true,
+    },
+    { label: "Used margin", value: formatINR(usedMargin), highlight: true },
+    {
+      label: "Available cash",
+      value: formatINR(walletBalance),
+      highlight: true,
+      border: true,
+    },
+    { label: "Opening balance", value: formatINR(openingBalance) },
+    { label: "Payin", value: formatINR(payin) },
+    { label: "Payout", value: formatINR(payout) },
+    { label: "SPAN", value: "0.00" },
+    { label: "Delivery margin", value: "0.00" },
+    { label: "Exposure", value: "0.00" },
+    { label: "Options Premium", value: "0.00", border: true },
+    { label: "Collateral (Liquid funds)", value: "0.00" },
+    { label: "Collateral (Equity)", value: "0.00" },
+    { label: "Total collateral", value: "0.00" },
+  ];
+
+  const commodityRows = [
+    { label: "Available margin", value: "0.00", highlight: true },
+    { label: "Used margin", value: "0.00", highlight: true },
+    { label: "Available cash", value: "0.00", highlight: true, border: true },
+    { label: "Opening balance", value: "0.00" },
+    { label: "Payin", value: "0.00" },
+    { label: "Payout", value: "0.00" },
+    { label: "SPAN", value: "0.00" },
+    { label: "Delivery margin", value: "0.00" },
+    { label: "Exposure", value: "0.00" },
+    { label: "Options Premium", value: "0.00", border: true },
+  ];
+
   return (
-    <div className="h-auto min-w-[300px]">
-      <div className="mb-4 flex justify-end items-center">
-        <p className="mx-[15px] text-[.8rem] text-[#999] font-normal text-end">
+    <div className="h-auto w-full">
+      <div className="mb-4 flex flex-col sm:flex-row justify-end items-start sm:items-center gap-3">
+        <p className="mx-0 sm:mx-[15px] text-xs sm:text-[.8rem] text-[#999] font-normal text-start sm:text-end">
           Instant, zero-cost fund transfers with&nbsp;
           <img
             src="/assets/UPI.svg"
             alt="UPI"
-            className="h-[20px] w-[32px] py-[2px] inline"
+            className="h-[18px] w-[28px] sm:h-[20px] sm:w-[32px] py-[2px] inline"
           />
         </p>
-        <button
-          onClick={() => openModal("add")}
-          className="min-h-[40px] min-w-[120px] m-[2px] text-base text-white font-medium text-center bg-[#4caf50] rounded-sm hover:opacity-75 cursor-pointer"
-        >
-          Add funds
-        </button>
-        <button
-          onClick={() => openModal("withdraw")}
-          className="min-h-[40px] min-w-[120px] m-[2px] text-base text-white font-medium text-center bg-[#4184f3] rounded-sm hover:opacity-75 cursor-pointer"
-        >
-          Withdraw
-        </button>
+        <div className="flex gap-2 w-full sm:w-auto">
+          <button
+            onClick={() => openModal("add")}
+            className="flex-1 sm:flex-initial min-h-[36px] sm:min-h-[40px] min-w-[100px] sm:min-w-[120px] text-sm sm:text-base text-white font-medium text-center bg-[#4caf50] rounded-sm hover:opacity-75 cursor-pointer"
+          >
+            Add funds
+          </button>
+          <button
+            onClick={() => openModal("withdraw")}
+            className="flex-1 sm:flex-initial min-h-[36px] sm:min-h-[40px] min-w-[100px] sm:min-w-[120px] text-sm sm:text-base text-white font-medium text-center bg-[#4184f3] rounded-sm hover:opacity-75 cursor-pointer"
+          >
+            Withdraw
+          </button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-x-8">
+      {/* Headings (side-by-side from 768px upwards) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 lg:gap-x-8 gap-y-2">
         <span>
-          <p className="text-[#444]">
+          <p className="text-sm sm:text-base text-[#444]">
             &nbsp;<i className="fa-sharp fa-solid fa-chart-pie"></i>&nbsp;Equity
           </p>
         </span>
-        <span>
-          <p className="text-[#444]">
+        <span className="hidden md:block">
+          <p className="text-sm sm:text-base text-[#444]">
             &nbsp;<i className="fa-solid fa-droplet"></i>&nbsp;Commodity
           </p>
         </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-x-8">
+      {/* Tables (side-by-side from 768px upwards) */}
+      <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
         {/* Equity Table */}
-        <div className="border-[0.2px] border-[#ddd] rounded-sm">
+        <div className="border-[0.2px] border-[#ddd] rounded-sm overflow-x-auto">
           <table className="w-full">
             <tbody>
-              <tr className="mb-[10px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Available margin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#4184f3] text-3xl font-normal text-end">{formatINR(walletBalance)}</p></td>
-              </tr>
-              <tr className="mb-[10px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Used margin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#4184f3] text-3xl font-normal text-end">{formatINR(usedMargin)}</p></td>
-              </tr>
-              <tr className="mb-[10px] border-b-[0.2px] border-[#ddd] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Available cash</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#4184f3] text-3xl font-normal text-end">{formatINR(walletBalance)}</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Opening balance</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">{formatINR(openingBalance)}</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Payin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">{formatINR(payin)}</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Payout</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">{formatINR(payout)}</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">SPAN</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Delivery margin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Exposure</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9] border-b-[0.2px] border-[#ddd]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Options Premium</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Collateral (Liquid funds)</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Collateral (Equity)</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Total collateral</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
+              {equityRows.map((row) => (
+                <tr
+                  key={row.label}
+                  className={`hover:bg-[#f9f9f9] ${row.border ? "border-b-[0.2px] border-[#ddd]" : ""}`}
+                >
+                  <td>
+                    <p className="px-2.5 py-2 sm:px-3 sm:py-2.5 text-[#888] text-xs sm:text-sm lg:text-base font-normal text-start">
+                      {row.label}
+                    </p>
+                  </td>
+                  <td>
+                    <p
+                      className={`px-2.5 py-2 sm:px-3 sm:py-2.5 font-normal text-end whitespace-nowrap ${
+                        row.highlight
+                          ? "text-[#4184f3] text-lg sm:text-xl md:text-2xl lg:text-3xl"
+                          : "text-[#888] text-xs sm:text-sm"
+                      }`}
+                    >
+                      {row.value}
+                    </p>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
+        {/* Commodity Heading for Mobile (< 768px) */}
+        <span className="block md:hidden mt-2">
+          <p className="text-sm sm:text-base text-[#444]">
+            &nbsp;<i className="fa-solid fa-droplet"></i>&nbsp;Commodity
+          </p>
+        </span>
+
         {/* Commodity Table */}
-        <div className="h-fit border-[0.2px] border-[#ddd] rounded-sm">
+        <div className="h-fit border-[0.2px] border-[#ddd] rounded-sm overflow-x-auto">
           <table className="w-full">
             <tbody>
-              <tr className="mb-[10px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Available margin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#4184f3] text-3xl font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[10px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Used margin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#4184f3] text-3xl font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[10px] border-b-[0.2px] border-[#ddd] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Available cash</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#4184f3] text-3xl font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Opening balance</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Payin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Payout</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">SPAN</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Delivery margin</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Exposure</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
-              <tr className="mb-[8px] hover:bg-[#f9f9f9] border-b-[0.2px] border-[#ddd]">
-                <td><p className="px-[12px] py-[10px] text-[#888] text-base font-normal text-start">Options Premium</p></td>
-                <td><p className="px-[12px] py-[10px] text-[#888] text-sm font-normal text-end">0.00</p></td>
-              </tr>
+              {commodityRows.map((row) => (
+                <tr
+                  key={row.label}
+                  className={`hover:bg-[#f9f9f9] ${row.border ? "border-b-[0.2px] border-[#ddd]" : ""}`}
+                >
+                  <td>
+                    <p className="px-2.5 py-2 sm:px-3 sm:py-2.5 text-[#888] text-xs sm:text-sm lg:text-base font-normal text-start">
+                      {row.label}
+                    </p>
+                  </td>
+                  <td>
+                    <p
+                      className={`px-2.5 py-2 sm:px-3 sm:py-2.5 font-normal text-end whitespace-nowrap ${
+                        row.highlight
+                          ? "text-[#4184f3] text-lg sm:text-xl md:text-2xl lg:text-3xl"
+                          : "text-[#888] text-xs sm:text-sm"
+                      }`}
+                    >
+                      {row.value}
+                    </p>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Add / Withdraw Modal */}
-      {modalMode && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md rounded-sm bg-white p-6 shadow-lg">
-            <h3 className={`text-lg font-medium mb-1 ${modalMode === "add" ? "text-[#4caf50]": "text-[#4184f3]"}`}>
-              {modalMode === "add" ? "Add Funds" : "Withdraw Funds"}
-            </h3>
-            <p className="text-sm text-[#888] mb-4">
-              Available cash: ₹{formatINR(walletBalance)}
-            </p>
+      {/* Keep your existing Add / Withdraw Modal (createPortal) unchanged right below */}
+      {modalMode &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 px-4">
+            <div className="w-full max-w-md rounded-sm bg-white p-5 sm:p-6 shadow-lg">
+              <h3
+                className={`text-base sm:text-lg font-medium mb-1 ${modalMode === "add" ? "text-[#4caf50]" : "text-[#4184f3]"}`}
+              >
+                {modalMode === "add" ? "Add Funds" : "Withdraw Funds"}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#888] mb-4">
+                Available cash: ₹{formatINR(walletBalance)}
+              </p>
 
-            <form onSubmit={handleTransaction}>
-              <label className="block text-xs text-[#666] mb-1">
-                Amount (₹)
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                autoComplete="off"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="e.g. 10000"
-                className="w-full rounded-sm border border-[#ddd] px-3 py-2 text-sm text-[#333] outline-none transition-all focus:border-[#4184f3] focus:ring-2 focus:ring-[#4184f3]/20"
-                autoFocus
-              />
+              <form onSubmit={handleTransaction}>
+                <label className="block text-xs text-[#666] mb-1">
+                  Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  autoComplete="off"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="e.g. 10000"
+                  className="w-full rounded-sm border border-[#ddd] px-3 py-2 text-sm text-[#333] outline-none transition-all focus:border-[#4184f3] focus:ring-2 focus:ring-[#4184f3]/20"
+                  autoFocus
+                />
 
-              {error && (
-                <p className="mt-2 text-sm text-[#DF4949]">{error}</p>
-              )}
+                {error && (
+                  <p className="mt-2 text-xs sm:text-sm text-[#DF4949]">
+                    {error}
+                  </p>
+                )}
 
-              <div className="mt-5 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 text-sm font-medium text-[#666] border border-[#ddd] rounded-sm cursor-pointer hover:bg-[#9b9b9b] hover:text-white transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className={`px-4 py-2 text-sm text-white font-medium rounded-sm hover:opacity-85 disabled:opacity-50 cursor-pointer ${
-                    modalMode === "add" ? "bg-[#4caf50]" : "bg-[#4184f3]"
-                  }`}
-                >
-                  {submitting
-                    ? "Processing..."
-                    : modalMode === "add"
-                    ? "Add"
-                    : "Withdraw"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>,
-        document.body
-      )}
+                <div className="mt-5 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    className="px-4 py-2 text-xs sm:text-sm font-medium text-[#666] border border-[#ddd] rounded-sm cursor-pointer hover:bg-[#9b9b9b] hover:text-white transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={`px-4 py-2 text-xs sm:text-sm text-white font-medium rounded-sm hover:opacity-85 disabled:opacity-50 cursor-pointer ${
+                      modalMode === "add" ? "bg-[#4caf50]" : "bg-[#4184f3]"
+                    }`}
+                  >
+                    {submitting
+                      ? "Processing..."
+                      : modalMode === "add"
+                        ? "Add"
+                        : "Withdraw"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

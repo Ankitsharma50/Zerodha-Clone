@@ -146,9 +146,7 @@ const Summary = () => {
       {
         data: chartDataValues.length > 0 ? chartDataValues : [1],
         backgroundColor:
-          chartDataValues.length > 0
-            ? assignedColors
-            : ["#e5e7eb"],
+          chartDataValues.length > 0 ? assignedColors : ["#e5e7eb"],
         borderWidth: 1,
         borderColor: "#ffffff",
       },
@@ -225,7 +223,7 @@ const Summary = () => {
           </p>
         </span>
 
-        <div className="flex flex-col md:flex-row items-center gap-16">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-16">
           <div className="data">
             <div className="first">
               <h3 className={isProfit ? "profit" : "loss"}>
@@ -249,7 +247,7 @@ const Summary = () => {
             </div>
           </div>
 
-          <div className="w-[320px] h-[240px] shrink-0 relative flex items-center justify-center">
+          <div className="w-full max-w-[320px] h-[240px] mx-auto lg:mx-0 shrink-0 relative flex items-center justify-center">
             <Doughnut data={doughnutData} options={doughnutOptions} />
           </div>
         </div>

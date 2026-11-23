@@ -11,12 +11,27 @@ import OrderWindow from "./OrderWindow";
 import { Toaster } from "react-hot-toast";
 import TradingChart from "./TradingChart.jsx";
 
-const Dashboard = () => {
+const Dashboard = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
   return (
     <OrderProvider>
+      {/* WatchList can now access the context to trigger the pop-up by wrapping the whole dashboard-container in OrderProvider*/}
       <div className="dashboard-container">
-        {/* WatchList can now access the context to trigger the pop-up by wrapping the whole dashboard-container in OrderProvider*/}
-        <WatchList />
+        {/* Dark backdrop when watchlist drawer is open on mobile/tablet */}
+        {isWatchlistOpen && (
+          <div
+            className="watchlist-backdrop"
+            onClick={() => setIsWatchlistOpen(false)}
+          />
+        )}
+
+        {/* WatchList becomes a slide-in drawer below 1024px */}
+        <div className={`watchlist-wrapper ${isWatchlistOpen ? "open" : ""}`}>
+          <div className="watchlist-drawer-header">
+            <span>Marketwatch</span>
+            <button onClick={() => setIsWatchlistOpen(false)}>✕</button>
+          </div>
+          <WatchList />
+        </div>
 
         <div className="content w-full bg-white">
           <Routes>
@@ -30,6 +45,7 @@ const Dashboard = () => {
           </Routes>
         </div>
       </div>
+
       {/*Render the order window pop-up at the dashboard. It will remain invisible until isOpen becomes true in the context. */}
       <OrderWindow />
       {/*Toaster window Which notifies whenever an order is placed.*/}

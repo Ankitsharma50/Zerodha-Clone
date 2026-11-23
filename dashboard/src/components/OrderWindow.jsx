@@ -1,10 +1,11 @@
 import { useRef, useContext, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Draggable from "react-draggable";
 import { OrderContext } from "./OrderContext";
 import { styled } from "@mui/material/styles";
 import Switch from "@mui/material/Switch";
 import axiosInstance from "../axiosInstance.js";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 
 const BuySellSwitch = styled(Switch)(({ theme }) => ({
   width: 40,
@@ -66,7 +67,7 @@ export default function OrderWindow() {
 
   useEffect(() => {
     if (!selectedStock) return;
-    
+
     setQty(1);
 
     if (selectedStock.price) {
@@ -75,7 +76,7 @@ export default function OrderWindow() {
       const fetchPrice = async () => {
         try {
           const response = await axiosInstance.post("/api/quotes", {
-            symbols: [`${selectedStock.symbol}.NS`]
+            symbols: [`${selectedStock.symbol}.NS`],
           });
           const liveData = response.data.data[0];
           setPrice(liveData?.regularMarketPrice || liveData?.price || 0);
@@ -133,16 +134,19 @@ export default function OrderWindow() {
     }
   };
 
-  return (
+  return createPortal(
     <Draggable
       nodeRef={nodeRef}
       handle=".drag-header"
       bounds="body"
-      defaultPosition={{ x: 520, y: 300 }}
+      defaultPosition={{
+        x: window.innerWidth > 640 ? 520 : 10,
+        y: window.innerWidth > 640 ? 300 : 80,
+      }}
     >
       <div
         ref={nodeRef}
-        className="fixed top-0 left-0 z-50 w-full max-w-sm md:max-w-lg border-[0.5px] border-[#bbb] bg-white rounded-md shadow-lg overflow-hidden font-sans"
+        className="fixed top-0 left-0 z-[9999] w-[94%] max-w-sm md:max-w-lg border-[0.5px] border-[#bbb] bg-white rounded-md shadow-lg overflow-hidden font-sans mx-auto"
       >
         <form onSubmit={handleOrderClick}>
           <div
@@ -238,6 +242,7 @@ export default function OrderWindow() {
           </div>
         </form>
       </div>
-    </Draggable>
+    </Draggable>,
+    document.body,
   );
 }

@@ -73,8 +73,8 @@ const Positions = () => {
       <h3 className="text-xl font-thin text-[#424242] px-4 py-4">
         Positions ({allPositions.length})
       </h3>
-      <div className="order-table mb-5">
-        <table className="w-full table-fixed border-t-[0.5px] border-[#eee]">
+      <div className="order-table mb-5 overflow-x-auto">
+        <table className="w-full min-w-[580px] table-fixed border-t-[0.5px] border-[#eee]">
           <thead className="border-b-[0.5px] border-[#eee] h-[50px]">
             <tr>
               <th className="w-[12%] !text-left pl-4 pr-2 font-normal text-[13px] text-[#9b9b9b]">
@@ -116,7 +116,9 @@ const Positions = () => {
               const netChgPercent =
                 currentAvg > 0
                   ? (
-                      ((isShort ? currentAvg - currentPrice : currentPrice - currentAvg) /
+                      ((isShort
+                        ? currentAvg - currentPrice
+                        : currentPrice - currentAvg) /
                         currentAvg) *
                       100
                     ).toFixed(2)
@@ -195,7 +197,7 @@ const Positions = () => {
           </tfoot>
         </table>
       </div>
-      <PositionsChart positions={allPositions} height={240}/>
+      <PositionsChart positions={allPositions} height={240} />
     </>
   );
 };
