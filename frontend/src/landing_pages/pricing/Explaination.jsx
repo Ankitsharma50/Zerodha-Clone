@@ -1,21 +1,21 @@
 function Explaination() {
   return (
-    <div className="max-w-6xl mx-auto px-4 lg:px-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Charges Explained Section */}
-      <div className="w-full pt-[80px] pb-[20px]">
-        <h2 className="text-[1.75rem] text-[#424242] mb-10 font-medium">
+      <div className="w-full pt-12 sm:pt-16 lg:pt-20 pb-5">
+        <h2 className="text-xl sm:text-2xl lg:text-[1.75rem] text-[#424242] mb-6 sm:mb-10 font-medium">
           Charges explained
         </h2>
 
         {/* 2-Column Flex Container */}
-        <div className="flex flex-col md:flex-row gap-x-16 lg:gap-x-24">
+        <div className="flex flex-col md:flex-row gap-8 md:gap-x-12 lg:gap-x-20">
           {/* ================= LEFT COLUMN ================= */}
-          <div className="flex-1 flex flex-col gap-y-8">
+          <div className="flex-1 flex flex-col gap-y-6 sm:gap-y-8">
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Securities/Commodities transaction tax
               </h3>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 Tax by the government when transacting on the exchanges. Charged
                 as above on both buy and sell sides when trading equity
                 delivery. Charged only on selling side when trading intraday or
@@ -28,23 +28,23 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Transaction/Turnover Charges
               </h3>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 Charged by exchanges (NSE, BSE, MCX) on the value of your
                 transactions.
               </p>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 BSE has revised transaction charges in XC, XD, XT, Z and ZP
                 groups to ₹10,000 per crore w.e.f 01.01.2016. (XC and XD groups
                 have been merged into a new group X w.e.f 01.12.2017)
               </p>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 BSE has revised transaction charges in SS and ST groups to
                 ₹1,00,000 per crore of gross turnover.
               </p>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 BSE has revised transaction charges for group A, B and other non
                 exclusive scrips (non-exclusive scrips from group E, F, FC, G,
                 GC, W, T) at ₹375 per crore of turnover on flat rate basis
@@ -57,7 +57,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Call & trade
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -67,7 +67,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Stamp charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -78,7 +78,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 NRI brokerage charges
               </h3>
               <ul className="text-xs text-[#666] leading-[1.8] list-disc pl-4 space-y-1">
@@ -98,7 +98,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Account with debit balance
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -108,7 +108,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Charges for Investor's Protection Fund Trust (IPFT) by NSE
               </h3>
               <ul className="text-xs text-[#666] leading-[1.8] list-disc pl-4 space-y-1">
@@ -127,7 +127,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Margin Trading Facility (MTF)
               </h3>
               <ul className="text-xs text-[#666] leading-[1.8] list-disc pl-4 space-y-1">
@@ -149,9 +149,11 @@ function Explaination() {
           </div>
 
           {/* ================= RIGHT COLUMN ================= */}
-          <div className="flex-1 flex flex-col gap-y-8 mt-8 md:mt-0">
+          <div className="flex-1 flex flex-col gap-y-6 sm:gap-y-8">
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">GST</h3>
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
+                GST
+              </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
                 Tax levied by the government on the services rendered. 18% of (
                 brokerage + SEBI charges + transaction charges)
@@ -159,7 +161,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 SEBI Charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -169,15 +171,15 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 DP (Depository participant) charges
               </h3>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 ₹15.34 per scrip (₹3.5 CDSL fee + ₹9.5 Zerodha fee + ₹2.34 GST)
                 is charged on the trading account ledger when stocks are sold,
                 irrespective of quantity.
               </p>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 Female demat account holders (as first holder) will enjoy a
                 discount of ₹0.25 per transaction on the CDSL fee.
               </p>
@@ -188,7 +190,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Pledging charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -197,13 +199,13 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 AMC (Account maintenance charges)
               </h3>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 Free for the first year on all new resident individual accounts.
               </p>
-              <p className="text-xs text-[#666] leading-[1.8] mb-4">
+              <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
                 For BSDA demat account: Zero charges if the holding value is
                 less than ₹4,00,000. To learn more about BSDA,{" "}
                 <a
@@ -226,7 +228,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Corporate action order charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -236,7 +238,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Off-market transfer charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -245,7 +247,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Physical CMR request
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -255,7 +257,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Payment gateway charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -264,7 +266,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Delayed Payment Charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
@@ -281,7 +283,7 @@ function Explaination() {
             </div>
 
             <div>
-              <h3 className="text-base text-[#424242] mb-2 font-medium">
+              <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
                 Trading using 3-in-1 account with block functionality
               </h3>
               <ul className="text-xs text-[#666] leading-[1.8] list-disc pl-4 space-y-1">
@@ -291,11 +293,10 @@ function Explaination() {
             </div>
           </div>
         </div>
-        {/* End of 2-Column Flex Container */}
 
-        {/* ================= DISCLAIMER (Outside Flexbox) ================= */}
-        <div className="mt-12">
-          <h3 className="text-base text-[#424242] mb-2 font-medium">
+        {/* Disclaimer */}
+        <div className="mt-10 sm:mt-12">
+          <h3 className="text-sm sm:text-base text-[#424242] mb-2 font-medium">
             Disclaimer
           </h3>
           <p className="text-xs text-[#666] leading-[1.8]">

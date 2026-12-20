@@ -1,30 +1,38 @@
-import SignupButton from "../SignupButton";
-
 function Education() {
   return (
-    <div className="max-w-[1100px] h-auto mx-auto mt-30 mb-35 flex flex-wrap justify-between items-center">
-      <div className="w-[432px] h-[315px]">
-        <img src="/assets/HomePage/index-education.svg" alt="edu_img" />
+    <div className="max-w-[1100px] w-full mx-auto px-4 sm:px-6 lg:px-8 my-14 sm:my-20 lg:my-28 flex flex-col lg:flex-row justify-between items-center gap-8 lg:gap-12">
+      <div className="w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[432px]">
+        <img
+          src="/assets/HomePage/index-education.svg"
+          alt="edu_img"
+          className="w-full h-auto"
+        />
       </div>
-      <div className="text-[#424242] w-[528px] h-[286px]">
-        <p className="text-2xl font-semibold mb-10">
+      <div className="text-[#424242] w-full lg:max-w-[528px]">
+        <p className="text-xl sm:text-2xl font-semibold mb-5 sm:mb-8">
           Free and open market education
         </p>
-        <div className="text-xl/8 font-normal mb-3">
+        <div className="text-sm sm:text-base lg:text-lg leading-relaxed font-normal mb-5 sm:mb-6">
           <p className="mb-2">
             Varsity, the largest online stock market education book in the world
             covering everything from the basics to advanced trading.
           </p>
-          <a href="/varsity" className="mb-3 text-base font-medium text-[#387ed1] hover:text-[#424242]">
+          <a
+            href="/varsity"
+            className="inline-block text-sm sm:text-base font-medium text-[#387ed1] hover:text-[#424242]"
+          >
             Varsity&nbsp;&nbsp;<i className="fa-solid fa-arrow-right"></i>
           </a>
         </div>
-        <div className="text-xl/8 font-normal mb-3">
+        <div className="text-sm sm:text-base lg:text-lg leading-relaxed font-normal">
           <p className="mb-2">
             TradingQ&A, the most active trading and investment community in
             India for all your market related queries.
           </p>
-          <a href="/tradingq&a" className="mb-3 text-base font-medium text-[#387ed1] hover:text-[#424242]">
+          <a
+            href="/tradingq&a"
+            className="inline-block text-sm sm:text-base font-medium text-[#387ed1] hover:text-[#424242]"
+          >
             TradingQ&A&nbsp;&nbsp;<i className="fa-solid fa-arrow-right"></i>
           </a>
         </div>

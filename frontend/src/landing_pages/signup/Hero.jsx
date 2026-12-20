@@ -54,43 +54,43 @@ function Hero() {
 
   return (
     <div>
-      <ToastContainer position="top-center" autoClose={5000}/>
+      <ToastContainer position="top-center" autoClose={5000} />
 
-      <div className="w-full mt-[100px] mb-[50px] py-[20px] text-center">
-        <h1 className="text-3xl text-[#424242] font-medium mb-[10px]">
+      <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 sm:mt-16 lg:mt-[100px] mb-8 sm:mb-12 lg:mb-[50px] py-3 sm:py-5 text-center">
+        <h1 className="text-2xl sm:text-3xl text-[#424242] font-medium mb-2.5 leading-snug">
           Open a free demat and trading account online
         </h1>
-        <p className="text-xl text-[#666]">
+        <p className="text-sm sm:text-base lg:text-xl text-[#666] max-w-2xl mx-auto leading-relaxed">
           Start investing brokerage free and join a community of 1.8+ crore
           investors and traders
         </p>
       </div>
 
-      <div className="w-full max-w-5xl mx-auto flex items-center justify-between px-[20px]">
-        <div className="w-1/2 flex justify-center">
+      <div className="w-full max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 md:gap-10 px-4 sm:px-6 lg:px-8 pb-10 sm:pb-14">
+        <div className="w-full md:w-1/2 flex justify-center">
           <img
             src="/assets/SignupPage/account_open.svg"
             alt="account_open_img"
-            className="w-[90%] h-auto"
+            className="w-full max-w-[300px] sm:max-w-[360px] md:max-w-[90%] h-auto"
           />
         </div>
 
-        <div className="w-1/2 pl-[40px]">
+        <div className="w-full md:w-1/2 md:pl-8 lg:pl-[40px]">
           <form onSubmit={handleUserSignup}>
-            <h2 className="text-3xl text-[#424242] font-medium mb-[5px]">
+            <h2 className="text-2xl sm:text-3xl text-[#424242] font-medium mb-1">
               Signup now
             </h2>
-            <p className="text-sm text-[#666] mb-[30px]">
+            <p className="text-xs sm:text-sm text-[#666] mb-5 sm:mb-[30px]">
               Or track your existing application
             </p>
 
-            <div className="flex flex-col gap-[15px] w-[75%] mb-[20px]">
+            <div className="flex flex-col gap-3.5 sm:gap-[15px] w-full md:w-[85%] lg:w-[75%] mb-5">
               <input
                 type="email"
                 placeholder="Enter your email"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
-                className="w-full h-[50px] py-[10px] px-[15px] text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
+                className="w-full h-[46px] sm:h-[50px] py-2.5 px-3.5 sm:px-[15px] text-sm sm:text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
                 required
               />
               <input
@@ -98,7 +98,7 @@ function Hero() {
                 placeholder="Enter your username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full h-[50px] py-[10px] px-[15px] text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
+                className="w-full h-[46px] sm:h-[50px] py-2.5 px-3.5 sm:px-[15px] text-sm sm:text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
                 required
               />
               <input
@@ -106,19 +106,19 @@ function Hero() {
                 placeholder="Enter your password"
                 value={userPassword}
                 onChange={(e) => setUserPassword(e.target.value)}
-                className="w-full h-[50px] py-[10px] px-[15px] text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
+                className="w-full h-[46px] sm:h-[50px] py-2.5 px-3.5 sm:px-[15px] text-sm sm:text-base text-gray-800 placeholder:text-gray-500 border border-[#eee] rounded focus:outline-none focus:border-[#387ed1] transition-colors"
                 required
               />
             </div>
 
             <button
               type="submit"
-              className="px-[30px] h-[45px] bg-[#387ed1] rounded text-lg text-[#fff] font-medium hover:bg-[#2067b5] transition-colors"
+              className="w-full sm:w-auto px-[30px] h-[44px] sm:h-[45px] bg-[#387ed1] rounded text-base sm:text-lg text-[#fff] font-medium hover:bg-[#2067b5] transition-colors cursor-pointer"
             >
               Register
             </button>
 
-            <p className="text-xs text-[#9b9b9b] w-[75%] mt-[25px]">
+            <p className="text-xs text-[#9b9b9b] w-full md:w-[85%] lg:w-[75%] mt-5 sm:mt-[25px] leading-relaxed">
               If you are already registered,{" "}
               <Link
                 to="/login"
@@ -128,7 +128,7 @@ function Hero() {
               </Link>
             </p>
 
-            <p className="text-xs text-[#9b9b9b] w-[75%] mt-[25px]">
+            <p className="text-xs text-[#9b9b9b] w-full md:w-[85%] lg:w-[75%] mt-4 sm:mt-[25px] leading-relaxed">
               By proceeding, you agree to the Zerodha{" "}
               <a
                 href="/terms"
