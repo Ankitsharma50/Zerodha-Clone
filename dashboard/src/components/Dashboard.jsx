@@ -42,6 +42,7 @@ const Dashboard = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
             <Route path="/funds" element={<Funds />} />
             <Route path="/apps" element={<Apps />} />
             <Route path="/chart/:symbol" element={<TradingChart />} />
+            <Route path="*" element={<Summary />} />
           </Routes>
         </div>
       </div>

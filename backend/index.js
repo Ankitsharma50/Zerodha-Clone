@@ -21,9 +21,37 @@ const PORT = process.env.PORT || 8080;
 const dbUrl = process.env.MONGO_URL;
 const app = express();
 
+const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    process.env.DASHBOARD_URL,
+    "http://localhost:5173",
+    "http://localhost:5174",
+]
+    .filter(Boolean)
+    .map((url) => url.trim().replace(/\/$/, ""));
+
+const corsOptions = {
+    origin: (origin, callback) => {
+        // Allow requests with no origin (curl, Postman, Render health checks)
+        if (!origin) return callback(null, true);
+        const normalizedOrigin = origin.replace(/\/$/, "");
+        if (allowedOrigins.includes(normalizedOrigin)) {
+            return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+};
+
 app.use(bodyParser.json());
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(passport.initialize());
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 app.get("/allHoldings", verifyToken, async (req, res) => {
     const userId = req.user.id;
@@ -37,14 +65,14 @@ app.get("/allPositions", verifyToken, async (req, res) => {
     res.json(PositionsData);
 });
 
-app.use("/",authRoutes); // Authentication routes (/signup, /login)
-app.use("/",orderRoutes); // Order management routes (/orders, /neworder/buy, /neworder/sell)
+app.use("/", authRoutes); // Authentication routes (/signup, /login)
+app.use("/", orderRoutes); // Order management routes (/orders, /neworder/buy, /neworder/sell)
 app.use("/", searchRoute); // Global stock search route (/search)
-app.use("/wallet",walletRoutes); // Wallet management routes (/wallet, /wallet/add, /wallet/withdraw)
+app.use("/wallet", walletRoutes); // Wallet management routes (/wallet, /wallet/add, /wallet/withdraw)
 app.use("/api", marketRoutes); // Financial market routes (/api/quotes, /api/historical, /api/watchlist)
 
 app.listen(PORT, () => {
-    console.log("App is listening on port 8080");
+    console.log(`App is listening on port ${PORT}`);
 
     // Connect to the database
     mongoose.connect(dbUrl)
@@ -56,4 +84,3 @@ app.listen(PORT, () => {
         })
         .catch((err) => console.log("MongoDB connection error: ", err));
 });
-

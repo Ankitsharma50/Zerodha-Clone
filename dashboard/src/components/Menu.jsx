@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+const FRONTEND_URL = (import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
+
 const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
   const location = useLocation();
   const currentPath = location.pathname;
@@ -20,11 +22,11 @@ const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
     if (urlToken && urlUsername) {
       localStorage.setItem("token", urlToken);
       localStorage.setItem("username", urlUsername);
-      localStorage.setItem("email", urlEmail);
+      localStorage.setItem("email", urlEmail || "");
 
       setIsLoggedIn(true);
       setUsername(urlUsername);
-      setEmail(urlEmail);
+      setEmail(urlEmail || "");
 
       window.history.replaceState(null, "", window.location.pathname);
     } else {
@@ -55,12 +57,13 @@ const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
     localStorage.removeItem("username");
     localStorage.removeItem("email");
     setIsLoggedIn(false);
-    window.location.href = "http://localhost:5173/login";
+    window.location.href = `${FRONTEND_URL}/login?action=logout`;
   };
 
   const handleLoginRedirect = () => {
-    window.location.href = "http://localhost:5173/login";
+    window.location.href = `${FRONTEND_URL}/login`;
   };
+
 
   const menuClass = "menu";
   const activeMenuClass = "menu selected";
@@ -217,8 +220,8 @@ const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
               >
                 Apps
               </Link>
-              <Link
-                to="/support"
+              <a
+                href={`${FRONTEND_URL}/support`}
                 style={{
                   padding: "12px 15px",
                   textDecoration: "none",
@@ -228,7 +231,7 @@ const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
                 onClick={() => setIsProfileDropdownOpen(false)}
               >
                 Support
-              </Link>
+              </a>
 
               <div style={{ borderTop: "1px solid #eee" }}></div>
               {isLoggedIn ? (

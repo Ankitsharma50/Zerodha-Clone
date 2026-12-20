@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, "");
+const DASHBOARD_URL = (import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174").replace(/\/$/, "");
+
 function Hero() {
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
@@ -13,14 +16,14 @@ function Hero() {
     e.preventDefault();
     try {
       // 1. Register the user
-      await axios.post("http://localhost:8080/signup", {
+      await axios.post(`${API_URL}/signup`, {
         email: userEmail,
         username: username,
         password: userPassword,
       });
 
       // 2. Automatically log them in to get the JWT token
-      const loginResponse = await axios.post("http://localhost:8080/login", {
+      const loginResponse = await axios.post(`${API_URL}/login`, {
         username: username,
         password: userPassword,
       });
@@ -39,7 +42,7 @@ function Hero() {
 
       // 5. Wait 1.5 seconds, then send them to the dashboard with the token
       setTimeout(() => {
-        window.location.href = `http://localhost:5174/?token=${token}&username=${loggedInUsername}&email=${loggedInEmail}`;
+        window.location.href = `${DASHBOARD_URL}/?token=${encodeURIComponent(token)}&username=${encodeURIComponent(loggedInUsername)}&email=${encodeURIComponent(loggedInEmail || "")}`;
       }, 1500);
     } catch (err) {
       toast.error(

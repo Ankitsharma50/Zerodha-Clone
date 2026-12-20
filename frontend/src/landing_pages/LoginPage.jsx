@@ -5,6 +5,9 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Navbar from "./Navbar.jsx";
 
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, "");
+const DASHBOARD_URL = (import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174").replace(/\/$/, "");
+
 function LoginPage() {
   const [loginInput, setLoginInput] = useState("");
   const [userPassword, setUserPassword] = useState("");
@@ -26,7 +29,7 @@ function LoginPage() {
   const handleUserLogin = async (evt) => {
     evt.preventDefault();
     try {
-      const response = await axios.post("http://localhost:8080/login", {
+      const response = await axios.post(`${API_URL}/login`, {
         username: loginInput,
         password: userPassword,
       });
@@ -46,7 +49,7 @@ function LoginPage() {
       setUserPassword("");
 
       setTimeout(() => {
-        window.location.href = `http://localhost:5174/?token=${token}&username=${username}&email=${email}`;
+        window.location.href = `${DASHBOARD_URL}/?token=${encodeURIComponent(token)}&username=${encodeURIComponent(username)}&email=${encodeURIComponent(email || "")}`;
       }, 1500);
     } catch (err) {
       // Fire error flash message using the message from your backend
