@@ -1281,7 +1281,6 @@ hr {
     font-size: 0.72rem;
   }
 
-  /* Truncate long stock names so price & % stay aligned */
   .item > p,
   .item > div:first-child {
     min-width: 0;
@@ -1291,18 +1290,13 @@ hr {
     text-overflow: ellipsis;
   }
 
-  /* Keep price, arrow, and % compact and on one line */
-  .item-info {
+  .itemInfo {
     flex-shrink: 0;
     white-space: nowrap;
     font-size: 0.7rem;
   }
 
-  .item-info > * {
-    margin-right: 4px;
-  }
-
-  .item-info span:nth-child(2) {
-    margin-right: 6px;
+  .watchlist-change-raw {
+    display: none;
   }
 }

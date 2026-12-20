@@ -7,12 +7,18 @@ const MarketOverviewChart = ({ defaultSymbol = "NIFTY 50", height = 240 }) => {
   const [selectedIndex, setSelectedIndex] = useState(defaultSymbol);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 640);
 
-  // Map display names to Yahoo Finance index symbols
   const indexMap = {
     "NIFTY 50": "^NSEI",
     SENSEX: "^BSESN",
   };
+
+  useEffect(() => {
+    const handleViewport = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener("resize", handleViewport);
+    return () => window.removeEventListener("resize", handleViewport);
+  }, []);
 
   useEffect(() => {
     if (!chartContainerRef.current) return;
@@ -21,6 +27,7 @@ const MarketOverviewChart = ({ defaultSymbol = "NIFTY 50", height = 240 }) => {
       layout: {
         background: { type: "solid", color: "#ffffff" },
         textColor: "#666666",
+        fontSize: window.innerWidth < 640 ? 10 : 12,
       },
       autoSize: true,
       grid: {
@@ -42,8 +49,12 @@ const MarketOverviewChart = ({ defaultSymbol = "NIFTY 50", height = 240 }) => {
       try {
         setLoading(true);
         setError(null);
-        const querySymbol = encodeURIComponent(indexMap[selectedIndex] || selectedIndex);
-        const response = await axiosInstance.get(`/api/historical/${querySymbol}`);
+        const querySymbol = encodeURIComponent(
+          indexMap[selectedIndex] || selectedIndex,
+        );
+        const response = await axiosInstance.get(
+          `/api/historical/${querySymbol}`,
+        );
 
         const rawData = response.data?.data || [];
         if (rawData.length === 0) {
@@ -51,7 +62,6 @@ const MarketOverviewChart = ({ defaultSymbol = "NIFTY 50", height = 240 }) => {
           return;
         }
 
-        // Convert OHLC data to { time, value } for AreaSeries
         const areaData = rawData
           .sort((a, b) => new Date(a.time) - new Date(b.time))
           .map((candle) => ({
@@ -71,21 +81,33 @@ const MarketOverviewChart = ({ defaultSymbol = "NIFTY 50", height = 240 }) => {
 
     fetchIndexData();
 
-    return () => chart.remove();
+    const handleChartFont = () => {
+      chart.applyOptions({
+        layout: { fontSize: window.innerWidth < 640 ? 10 : 12 },
+      });
+    };
+    window.addEventListener("resize", handleChartFont);
+
+    return () => {
+      window.removeEventListener("resize", handleChartFont);
+      chart.remove();
+    };
   }, [selectedIndex]);
 
+  const chartHeight = isMobile ? Math.min(height, 200) : height;
+
   return (
-    <div className="bg-white border border-gray-200 rounded-md p-4 shadow-sm">
-      <div className="flex justify-between items-center mb-3">
-        <p className="text-sm font-medium text-[#444]">
+    <div className="bg-white border border-gray-200 rounded-md p-3 sm:p-4 shadow-sm">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
+        <p className="text-xs sm:text-sm font-medium text-[#444]">
           <i className="fa-solid fa-chart-line text-[#666]"></i>&nbsp;&nbsp;Market Overview
         </p>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5 sm:gap-2">
           {Object.keys(indexMap).map((name) => (
             <button
               key={name}
               onClick={() => setSelectedIndex(name)}
-              className={`px-2.5 py-1 text-xs rounded-sm cursor-pointer transition-colors ${
+              className={`px-2 py-1 sm:px-2.5 text-[11px] sm:text-xs rounded-sm cursor-pointer transition-colors whitespace-nowrap ${
                 selectedIndex === name
                   ? "bg-[#387ed1] text-white"
                   : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -97,7 +119,7 @@ const MarketOverviewChart = ({ defaultSymbol = "NIFTY 50", height = 240 }) => {
         </div>
       </div>
 
-      <div className="relative w-full" style={{ height: `${height}px` }}>
+      <div className="relative w-full" style={{ height: `${chartHeight}px` }}>
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-10">
             <p className="text-xs text-gray-500">Loading {selectedIndex}...</p>
