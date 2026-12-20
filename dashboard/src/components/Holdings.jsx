@@ -9,36 +9,54 @@ const Holdings = () => {
 
   useEffect(() => {
     const fetchLiveHoldings = async () => {
+      let dbHoldings = [];
       try {
         const dbResponse = await axiosInstance.get("/allHoldings");
-        const dbHoldings = dbResponse.data;
+        dbHoldings = dbResponse.data || [];
 
         if (dbHoldings.length === 0) {
           setAllHoldings([]);
           return;
         }
 
-        const symbols = dbHoldings.map((stock, index) => {
-          return `${stock.name}.NS`;
+        // Render MongoDB holdings immediately even if live quotes fail
+        setAllHoldings((prev) => {
+          const prevByName = new Map(prev.map((item) => [item.name, item]));
+          return dbHoldings.map((stock) => {
+            const existing = prevByName.get(stock.name);
+            return {
+              ...stock,
+              price: Number(existing?.price ?? stock.price ?? stock.avg ?? 0),
+              dayChangePercent: existing?.dayChangePercent ?? 0,
+              isDown: existing?.isDown ?? false,
+            };
+          });
         });
+      } catch (err) {
+        console.error("Error fetching holdings from DB:\n", err);
+        return;
+      }
 
+      try {
+        const symbols = dbHoldings.map((stock) => `${stock.name}.NS`);
         const liveResponse = await axiosInstance.post("/api/quotes", {
           symbols,
         });
-        const liveQuotes = liveResponse.data.data;
-        console.log(liveQuotes);
+        const liveQuotes = liveResponse.data.data || [];
 
-        // Merge the live prices into the database holdings
+        // Merge live prices into database holdings
         const mergedHoldings = dbHoldings.map((stock) => {
-          // Find matching live quote
           const liveData = liveQuotes.find(
             (quote) => quote.symbol === `${stock.name}.NS`,
           );
 
           const livePrice =
-            liveData?.regularMarketPrice || liveData?.price || stock.price;
+            liveData?.regularMarketPrice ||
+            liveData?.price ||
+            stock.price ||
+            stock.avg ||
+            0;
 
-          // Inject live values into the stock object
           return {
             ...stock,
             price: Number(livePrice),
@@ -47,22 +65,20 @@ const Holdings = () => {
           };
         });
 
-        console.log(mergedHoldings);
         setAllHoldings(mergedHoldings);
       } catch (err) {
         console.error("Error fetching live holdings:\n", err);
       }
     };
 
-    // Fetch immediately when component mount or when refreshKey changes
+    // Fetch immediately when component mounts or when refreshKey changes
     fetchLiveHoldings();
 
-    // Set a 10-sec auto refresh
+    // Refresh every 30s to stay gentle on Yahoo rate limits
     const intervalId = setInterval(() => {
       fetchLiveHoldings();
-    }, 10000);
+    }, 30000);
 
-    // Clean up the interval when the component unmounts or before re-running
     return () => clearInterval(intervalId);
   }, [refreshKey]);
 
@@ -146,8 +162,8 @@ const Holdings = () => {
                 <tr key={index}>
                   <td>{stock.name}</td>
                   <td>{stock.qty}</td>
-                  <td>{stock.avg.toFixed(2)}</td>
-                  <td>{stock.price.toFixed(2)}</td>
+                  <td>{avg.toFixed(2)}</td>
+                  <td>{ltp.toFixed(2)}</td>
                   <td>{currVal.toFixed(2)}</td>
                   <td className={profClass}>{pnl.toFixed(2)}</td>
                   <td className={profClass}>{netChange.toFixed(2)}%</td>
