@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cm-dash-bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF7A2F" />
+      <stop offset="100%" stop-color="#E53915" />
+    </linearGradient>
+    <clipPath id="cm-head-o">
+      <path d="M0,16.8 H36.3 A15.2,15.2 0 0,1 36.3,47.2 H0 Z" />
+    </clipPath>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="16" fill="url(#cm-dash-bg)" />
+  <g transform="translate(32 32) scale(1.28) translate(-31.7 -31.35) rotate(-14 32 32)">
+    <g clip-path="url(#cm-head-o)" fill="#FFFFFF">
+      <rect x="26.5" y="16.8" width="30" height="5.8" rx="2.9" />
+      <rect x="12.5" y="25.0" width="44" height="5.8" rx="2.9" />
+      <rect x="20.5" y="33.2" width="36" height="5.8" rx="2.9" />
+      <rect x="30.5" y="41.4" width="26" height="5.8" rx="2.9" />
+    </g>
+  </g>
+</svg>

@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-const FRONTEND_URL = (import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173").replace(/\/$/, "");
+const FRONTEND_URL = (
+  import.meta.env.VITE_FRONTEND_URL || "http://localhost:5173"
+).replace(/\/$/, "");
 
 const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
   const location = useLocation();
@@ -64,7 +66,6 @@ const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
     window.location.href = `${FRONTEND_URL}/login`;
   };
 
-
   const menuClass = "menu";
   const activeMenuClass = "menu selected";
 
@@ -91,9 +92,9 @@ const Menu = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
         </button>
 
         <img
-          src="/assets/logo.png"
-          style={{ width: "auto", height: "16px" }}
-          alt="logo"
+          src="/assets/logo.svg"
+          alt="COMETRA"
+          style={{ height: "20px", width: "auto", display: "block" }}
         />
       </div>
 

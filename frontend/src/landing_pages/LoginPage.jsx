@@ -98,7 +98,7 @@ function LoginPage() {
           >
             <Link to="/">
               <img
-                src="/assets/zerodha_logo.jpeg"
+                src="/assets/favicon.svg"
                 alt="brand_logo"
                 className="h-10 sm:h-12 w-auto mx-auto mb-5 sm:mb-6"
               />

@@ -9,7 +9,6 @@ router.get("/", verifyToken, async (req, res) => {
         const userId = req.user.id;
         const userWatchlistData = await WatchlistModel.findOne({ user: userId });
         const watchlistItems = userWatchlistData ? userWatchlistData.items : [];
-        console.log(watchlistItems);
         res.status(200).json({
             success: true,
             data: watchlistItems,
@@ -50,7 +49,6 @@ router.post("/", verifyToken, async (req, res) => {
             });
         }
 
-        console.log(symbol, name, exchange)
         watchlist.items.push({ symbol, name, exchange });
         await watchlist.save();
 

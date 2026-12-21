@@ -5,7 +5,7 @@ const Apps = () => {
     <div className="flex flex-col items-center justify-center min-h-[65vh] sm:min-h-[75vh] w-full bg-white px-4 py-8">
       <div className="w-16 h-16 sm:w-24 sm:h-24 mb-4 sm:mb-6 flex items-center justify-center">
         <img
-          src="/assets/logo.png"
+          src="/assets/logo.svg"
           alt="kite_logo"
           className="w-full h-full object-contain"
         />
