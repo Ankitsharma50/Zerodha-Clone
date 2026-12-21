@@ -5,7 +5,7 @@ function Universe() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
       <div className="mb-8 sm:mb-10 flex flex-col text-center text-[#424242]">
         <h3 className="text-xl md:text-2xl leading-[1.5] font-medium">
-          The Zerodha Universe
+          The Cometra Universe
         </h3>
         <p className="text-sm md:text-base my-3 sm:my-4 leading-[1.8] max-w-2xl mx-auto">
           Extend your trading and investment experience even further with our
@@ -19,7 +19,7 @@ function Universe() {
           <div className="flex flex-col justify-start items-center p-2 sm:p-4">
             <img
               src="/assets/ProductsPage/zerodhaFundhouse.png"
-              alt="Zerodha Fundhouse"
+              alt="Cometra Fundhouse"
               className="h-[45px] sm:h-[55px] object-contain mb-3 sm:mb-4"
             />
             <p className="text-xs md:text-sm text-[#666] font-normal text-center leading-relaxed max-w-xs">

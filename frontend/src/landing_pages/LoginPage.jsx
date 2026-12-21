@@ -5,8 +5,12 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Navbar from "./Navbar.jsx";
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, "");
-const DASHBOARD_URL = (import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174").replace(/\/$/, "");
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:8080"
+).replace(/\/$/, "");
+const DASHBOARD_URL = (
+  import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174"
+).replace(/\/$/, "");
 
 function LoginPage() {
   const [loginInput, setLoginInput] = useState("");
@@ -104,7 +108,7 @@ function LoginPage() {
               />
             </Link>
             <h2 className="text-2xl sm:text-3xl text-[#387ed1] font-medium mb-6 sm:mb-8 text-center">
-              Login to Zerodha
+              Login to Cometra
             </h2>
 
             <div className="flex flex-col gap-3.5 sm:gap-[15px] w-full mb-5">
@@ -141,6 +145,22 @@ function LoginPage() {
               >
                 Sign up now
               </Link>
+            </p>
+            
+            <p
+              style={{
+                marginTop: "12px",
+                marginBottom: 0,
+                fontSize: "12px",
+                lineHeight: 1.5,
+                color: "#64748B",
+                textAlign: "center",
+              }}
+            >
+              <strong style={{ color: "#387ED1" }}>Demo project:</strong>{" "}
+              Simulated paper-trading app renamed from a Zerodha clone to
+              Cometra. Not affiliated with Zerodha — do not enter real brokerage
+              credentials.
             </p>
           </form>
         </div>

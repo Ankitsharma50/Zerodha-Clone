@@ -14,26 +14,26 @@ function Education() {
         </p>
         <div className="text-sm sm:text-base lg:text-lg leading-relaxed font-normal mb-5 sm:mb-6">
           <p className="mb-2">
-            Varsity, the largest online stock market education book in the world
+            Cometra Learn, the largest online stock market education book in the world
             covering everything from the basics to advanced trading.
           </p>
           <a
             href="/varsity"
             className="inline-block text-sm sm:text-base font-medium text-[#387ed1] hover:text-[#424242]"
           >
-            Varsity&nbsp;&nbsp;<i className="fa-solid fa-arrow-right"></i>
+            Cometra Learn&nbsp;&nbsp;<i className="fa-solid fa-arrow-right"></i>
           </a>
         </div>
         <div className="text-sm sm:text-base lg:text-lg leading-relaxed font-normal">
           <p className="mb-2">
-            TradingQ&A, the most active trading and investment community in
+            Cometra Community, the most active trading and investment community in
             India for all your market related queries.
           </p>
           <a
             href="/tradingq&a"
             className="inline-block text-sm sm:text-base font-medium text-[#387ed1] hover:text-[#424242]"
           >
-            TradingQ&A&nbsp;&nbsp;<i className="fa-solid fa-arrow-right"></i>
+            Cometra Community&nbsp;&nbsp;<i className="fa-solid fa-arrow-right"></i>
           </a>
         </div>
       </div>

@@ -17,7 +17,7 @@ const Apps = () => {
 
       <p className="text-xs sm:text-sm md:text-[15px] text-[#666] max-w-md text-center leading-relaxed">
         We are currently building this section. Soon, you will be able to
-        connect and authorize third-party applications to your Zerodha account.
+        connect and authorize third-party applications to your Cometra account.
       </p>
 
       <Link

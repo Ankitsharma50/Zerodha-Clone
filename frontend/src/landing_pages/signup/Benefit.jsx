@@ -5,11 +5,11 @@ function Benefit() {
         <div className="w-full md:w-1/2 md:pr-8 lg:pr-[40px] flex flex-col items-center md:items-start text-center md:text-left">
           <img
             src="/assets/SignupPage/acop-benefits.svg"
-            alt="Benefits of Zerodha"
+            alt="Benefits of Cometra"
             className="w-full max-w-[280px] sm:max-w-[340px] md:max-w-[85%] h-auto mb-6 sm:mb-[30px]"
           />
           <h2 className="text-2xl sm:text-3xl text-[#424242] font-medium leading-snug w-full md:w-[90%]">
-            Benefits of opening a Zerodha demat account
+            Benefits of opening a Cometra demat account
           </h2>
         </div>
 
@@ -46,7 +46,7 @@ function Benefit() {
 
           <div>
             <h3 className="text-lg sm:text-xl lg:text-[22px] text-[#424242] font-medium mb-2 sm:mb-[12px]">
-              The Zerodha universe
+              The Cometra universe
             </h3>
             <p className="text-sm sm:text-base text-[#666] leading-relaxed">
               More than just an app — gain free access to the entire ecosystem

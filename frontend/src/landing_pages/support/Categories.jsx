@@ -35,7 +35,7 @@ function Categories() {
       ],
     },
     {
-      title: "Your Zerodha Account",
+      title: "Your Cometra Account",
       icon: (
         <svg
           className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px]"
@@ -62,7 +62,7 @@ function Categories() {
       ],
     },
     {
-      title: "Kite",
+      title: "Cometra Terminal",
       icon: (
         <svg
           className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px]"
@@ -109,7 +109,7 @@ function Categories() {
       links: ["Add money", "Withdraw money", "Add bank accounts", "eMandates"],
     },
     {
-      title: "Console",
+      title: "Cometra Analytics",
       icon: (
         <svg
           className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px]"
@@ -137,7 +137,7 @@ function Categories() {
       ],
     },
     {
-      title: "Coin",
+      title: "Cometra Funds",
       icon: (
         <svg
           className="w-[20px] h-[20px] sm:w-[22px] sm:h-[22px]"
@@ -158,7 +158,7 @@ function Categories() {
         "Mutual funds",
         "National Pension Scheme (NPS)",
         "Fixed Deposit (FD)",
-        "Features on Coin",
+        "Features on Cometra Funds",
         "Payments and Orders",
         "General",
       ],
@@ -304,7 +304,7 @@ function Categories() {
               href="#"
               className="block px-4 py-3 sm:px-[20px] sm:py-[14px] border-b border-[#eee] text-sm sm:text-[15px] text-[#387ed1] hover:text-[#424242] transition-colors"
             >
-              4. Kite user manual
+              4. Cometra Terminal user manual
             </a>
             <a
               href="#"

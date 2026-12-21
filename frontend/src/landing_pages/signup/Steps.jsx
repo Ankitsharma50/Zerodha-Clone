@@ -2,7 +2,7 @@ function Steps() {
   return (
     <div className="w-full py-12 sm:py-16 lg:py-[80px] bg-[#fafafb]">
       <h2 className="text-2xl sm:text-3xl text-[#424242] font-medium text-center px-4 mb-10 sm:mb-14 lg:mb-[80px] leading-snug">
-        Steps to open a demat account with Zerodha
+        Steps to open a demat account with Cometra
       </h2>
 
       <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 md:gap-10 px-4 sm:px-6 lg:px-8">

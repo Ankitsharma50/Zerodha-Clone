@@ -49,7 +49,7 @@ function LeftSection({
                 href="#"
                 className="text-[#387ed1] font-medium hover:text-[#444]"
               >
-                Coin <i className="fa-solid fa-arrow-right"></i>
+                Cometra Funds <i className="fa-solid fa-arrow-right"></i>
               </a>
             )}
           </div>

@@ -16,9 +16,9 @@ function People() {
         </div>
         <div className="w-full text-sm sm:text-base/7 text-[#424242]">
           <p className="my-3 sm:my-4">
-            Nithin bootstrapped and founded Zerodha in 2010 to overcome the
+            Nithin bootstrapped and founded Cometra in 2010 to overcome the
             hurdles he faced during his decade long stint as a trader. Today,
-            Zerodha has changed the landscape of the Indian broking industry.
+            Cometra has changed the landscape of the Indian broking industry.
           </p>
           <p className="my-3 sm:my-4">
             He is a member of the SEBI Secondary Market Advisory Committee

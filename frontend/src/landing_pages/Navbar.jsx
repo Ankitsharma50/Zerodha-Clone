@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import DemoBanner from "./DemoBanner.jsx";
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -117,6 +117,7 @@ function Navbar() {
           ))}
         </ul>
       )}
+      <DemoBanner/>
     </nav>
   );
 }

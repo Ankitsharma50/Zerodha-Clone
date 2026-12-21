@@ -2,7 +2,7 @@ function Investment() {
   return (
     <div className="w-full my-8 sm:my-12 lg:my-[60px] py-10 sm:py-14 lg:py-[60px]">
       <h2 className="text-xl sm:text-2xl text-[#424242] font-medium text-center px-4 mb-8 sm:mb-12 lg:mb-[60px]">
-        Investment options with Zerodha demat account
+        Investment options with Cometra demat account
       </h2>
 
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-y-8 sm:gap-y-10 lg:gap-y-[50px] gap-x-8 lg:gap-x-[40px] px-4 sm:px-6 lg:px-[40px] mb-6 sm:mb-10 lg:mb-[50px]">

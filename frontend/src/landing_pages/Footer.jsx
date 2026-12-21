@@ -8,11 +8,11 @@ function Footer() {
           <div className="col-span-2 md:col-span-4">
             <img
               src="/assets/logo.svg"
-              alt="Zerodha Logo"
+              alt="Cometra Logo"
               className="w-28 sm:w-32 mb-4"
             />
             <p className="text-xs sm:text-[13px] text-[#666] mb-4 leading-relaxed">
-              © 2010 - 2026, Zerodha Broking Ltd.
+              © 2010 - 2026, Cometra Broking Ltd.
               <br />
               All rights reserved.
             </p>
@@ -47,14 +47,14 @@ function Footer() {
             </div>
 
             <div className="flex flex-wrap justify-start items-center gap-3 sm:gap-4">
-              <a href="https://play.google.com/store/apps/details?id=com.zerodha.kite3&hl=en_IN">
+              <a href="https://play.google.com/store/apps/details?id=com.cometra.kite3&hl=en_IN">
                 <img
                   src="/assets/googlePlayBadge.svg"
                   alt="playstore_img"
                   className="h-9 sm:h-10 w-auto hover:opacity-85"
                 />
               </a>
-              <a href="https://apps.apple.com/in/app/zerodha-kite-trade-invest/id1449453802">
+              <a href="https://apps.apple.com/in/app/cometra-kite-trade-invest/id1449453802">
                 <img
                   src="/assets/appstoreBadge.svg"
                   alt="applestore_img"
@@ -190,12 +190,12 @@ function Footer() {
               </li>
               <li>
                 <a href="#" className="hover:text-[#387ed1]">
-                  Zerodha Cares (CSR)
+                  Cometra Cares (CSR)
                 </a>
               </li>
               <li>
                 <a href="#" className="hover:text-[#387ed1]">
-                  Zerodha.tech
+                  Cometra.tech
                 </a>
               </li>
               <li>
@@ -260,109 +260,21 @@ function Footer() {
             </ul>
           </div>
         </div>
-
-        {/* Legal Text Section */}
-        <div className="text-[11px] sm:text-xs text-[#666] leading-relaxed space-y-3 pt-6 border-t border-gray-200 break-words">
-          <p>
-            Zerodha Broking Limited: Member of NSE, BSE, MCX & MSEI – SEBI
-            Registration no.: INZ000031633 CDSL/NSDL: Depository services
-            through Zerodha Broking Limited – SEBI Registration no.:
-            IN-DP-431-2019, CIN: U65929KA2018PLC116815, Registered Address:
-            #153/154, 4th Cross, Dollars Colony, Opp. Clarence Public School,
-            J.P Nagar 4th Phase, Bengaluru - 560078, Karnataka, India. For any
-            complaints pertaining to securities broking please write to
-            complaints@zerodha.com, for DP related to dp@zerodha.com. Please
-            ensure you carefully read the Risk Disclosure Document as prescribed
-            by SEBI | ICF
+        
+        {/* Project Disclaimer Section */}
+        <div className="text-[11px] sm:text-xs text-[#666] leading-relaxed pt-6 border-t border-gray-200 text-center space-y-2">
+          <p className="font-medium text-[#424242]">
+            © 2026 <span className="text-[#387ed1]">Cometra</span> · Independent
+            full-stack web development project.
           </p>
-          <p>
-            Procedure to file a complaint on SEBI SCORES/SMARTODR: Register on
-            SCORES portal & SMARTODR. Mandatory details for filing complaints on
-            SCORES: Name, PAN, Address, Mobile Number, E-mail ID. Benefits:
-            Effective Communication, Speedy redressal of grievances
+          <p className="max-w-3xl mx-auto">
+            Started as a Zerodha clone built to test my web development skills
+            and later renamed to Cometra. Some pages may still resemble Zerodha,
+            so please do not confuse this site with Zerodha Broking Ltd. or any
+            of its affiliated apps. All accounts, balances, holdings, and orders
+            are simulated using virtual data only — do not enter real brokerage
+            credentials.
           </p>
-          <p>
-            <a href="#" className="text-[#387ed1] hover:text-[#424242]">
-              Smart Online Dispute Resolution
-            </a>{" "}
-            |{" "}
-            <a href="#" className="text-[#387ed1] hover:text-[#424242]">
-              Grievances Redressal Mechanism
-            </a>{" "}
-            |{" "}
-            <a href="#" className="text-[#387ed1] hover:text-[#424242]">
-              Project Jagrook by SEBI
-            </a>
-          </p>
-          <p>
-            Investments in securities market are subject to market risks; read
-            all the related documents carefully before investing.
-          </p>
-          <p>
-            Attention investors: 1) Stock brokers can accept securities as
-            margins from clients only by way of pledge in the depository system
-            w.e.f September 01, 2020. 2) Update your e-mail and phone number
-            with your stock broker / depository participant and receive OTP
-            directly from depository on your e-mail and/or mobile number to
-            create pledge. 3) Check your securities / MF / bonds in the
-            consolidated account statement issued by NSDL/CDSL every month.
-          </p>
-          <p>
-            "Prevent unauthorised transactions in your account. Update your
-            mobile numbers/email IDs with your stock brokers/depository
-            participants. Receive information of your transactions directly from
-            Exchange/Depositories on your mobile/email at the end of the day.
-            Issued in the interest of investors. KYC is one time exercise while
-            dealing in securities markets - once KYC is done through a SEBI
-            registered intermediary (broker, DP, Mutual Fund etc.), you need not
-            undergo the same process again when you approach another
-            intermediary." Dear Investor, if you are subscribing to an IPO,
-            there is no need to issue a cheque. Please write the Bank account
-            number and sign the IPO application form to authorize your bank to
-            make payment in case of allotment. In case of non allotment the
-            funds will remain in your bank account. As a business we don't give
-            stock tips, and have not authorized anyone to trade on behalf of
-            others. If you find anyone claiming to be part of Zerodha and
-            offering such services, please{" "}
-            <a href="#" className="text-[#387ed1] hover:text-[#424242]">
-              create a ticket here
-            </a>
-            .
-          </p>
-        </div>
-
-        {/* Bottom Horizontal Links */}
-        <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs sm:text-[13px] text-[#666] font-medium mt-8 pt-4">
-          <a href="#" className="hover:text-[#387ed1]">
-            NSE
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            BSE
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            MCX
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            MSEI
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            Terms & conditions
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            Policies & procedures
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            Privacy policy
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            Disclosure
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            For investor's attention
-          </a>
-          <a href="#" className="hover:text-[#387ed1]">
-            Investor charter
-          </a>
         </div>
       </div>
     </footer>

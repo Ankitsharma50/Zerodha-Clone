@@ -22,7 +22,7 @@ function Explaination() {
                 on F&O.
               </p>
               <p className="text-xs text-[#666] leading-[1.8]">
-                When trading at Zerodha, STT/CTT can be a lot more than the
+                When trading at Cometra, STT/CTT can be a lot more than the
                 brokerage we charge. Important to keep a tab.
               </p>
             </div>
@@ -62,7 +62,7 @@ function Explaination() {
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
                 Additional charges of ₹50 per order for orders placed through a
-                dealer at Zerodha including auto square off orders.
+                dealer at Cometra including auto square off orders.
               </p>
             </div>
 
@@ -175,7 +175,7 @@ function Explaination() {
                 DP (Depository participant) charges
               </h3>
               <p className="text-xs text-[#666] leading-[1.8] mb-3 sm:mb-4">
-                ₹15.34 per scrip (₹3.5 CDSL fee + ₹9.5 Zerodha fee + ₹2.34 GST)
+                ₹15.34 per scrip (₹3.5 CDSL fee + ₹9.5 Cometra fee + ₹2.34 GST)
                 is charged on the trading account ledger when stocks are sold,
                 irrespective of quantity.
               </p>
@@ -233,7 +233,7 @@ function Explaination() {
               </h3>
               <p className="text-xs text-[#666] leading-[1.8]">
                 ₹20 plus GST will be charged for OFS / buyback / takeover /
-                delisting orders placed through Console.
+                delisting orders placed through Cometra Analytics.
               </p>
             </div>
 

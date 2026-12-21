@@ -11,7 +11,7 @@ function Trust() {
             Customer-first always
           </p>
           <p className="mt-1.5 text-sm sm:text-base font-normal text-[#666] leading-relaxed">
-            That's why 1.8+ crore customers trust Zerodha with ~ ₹9 lakh crores
+            That's why 1.8+ crore customers trust Cometra with ~ ₹9 lakh crores
             of equity investments, making us India’s largest broker;
             contributing to 15% of daily retail exchange volumes in India.
           </p>
@@ -33,7 +33,7 @@ function Trust() {
 
         <div className="w-full mb-6 sm:mb-8">
           <p className="text-lg sm:text-xl font-medium leading-[1.6]">
-            The Zerodha universe
+            The Cometra universe
           </p>
           <p className="mt-1.5 text-sm sm:text-base font-normal text-[#666] leading-relaxed">
             Not just an app, but a whole ecosystem. Our investments in 30+

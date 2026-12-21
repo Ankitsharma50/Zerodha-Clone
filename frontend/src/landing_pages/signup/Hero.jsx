@@ -132,7 +132,7 @@ function Hero() {
             </p>
 
             <p className="text-xs text-[#9b9b9b] w-full md:w-[85%] lg:w-[75%] mt-4 sm:mt-[25px] leading-relaxed">
-              By proceeding, you agree to the Zerodha{" "}
+              By proceeding, you agree to the Cometra{" "}
               <a
                 href="/terms"
                 className="text-[#387ed1] hover:text-[#2067b5] hover:underline"
