@@ -15,6 +15,7 @@ const DASHBOARD_URL = (
 function LoginPage() {
   const [loginInput, setLoginInput] = useState("");
   const [userPassword, setUserPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // Listen for the logout signal from the dashboard
   useEffect(() => {
@@ -32,11 +33,18 @@ function LoginPage() {
 
   const handleUserLogin = async (evt) => {
     evt.preventDefault();
+    if (loading) return;
+    setLoading(true);
+
     try {
-      const response = await axios.post(`${API_URL}/login`, {
-        username: loginInput,
-        password: userPassword,
-      });
+      const response = await axios.post(
+        `${API_URL}/login`,
+        {
+          username: loginInput,
+          password: userPassword,
+        },
+        { timeout: 15000 },
+      );
 
       const token = response.data.token;
       const username = response.data.user.username;
@@ -56,14 +64,21 @@ function LoginPage() {
         window.location.href = `${DASHBOARD_URL}/?token=${encodeURIComponent(token)}&username=${encodeURIComponent(username)}&email=${encodeURIComponent(email || "")}`;
       }, 1500);
     } catch (err) {
-      // Fire error flash message using the message from your backend
-      toast.error(
-        err.response?.data?.message || "Login failed. Please try again.",
-      );
+      // Fire error flash messages using the message from your backend
+      if (err.response && err.response.status < 500) {
+        toast.error(
+          err.response.data?.message || "Login failed. Please try again.",
+        );
 
-      // Clear the form fields on error so they can try again fresh
-      setLoginInput("");
-      setUserPassword("");
+        // Clear the form fields on error so they can try again fresh
+        setLoginInput("");
+        setUserPassword("");
+      } else {
+        toast.error(
+          "Server is waking up. Please wait ~30 seconds and try again.",
+        );
+      }
+      setLoading(false);
     }
   };
 
@@ -132,9 +147,10 @@ function LoginPage() {
 
             <button
               type="submit"
-              className="w-full sm:w-4/5 px-[30px] h-[44px] sm:h-[45px] bg-[#387ed1] rounded text-base sm:text-lg text-[#fff] font-medium hover:bg-[#2067b5] transition-colors cursor-pointer"
+              disabled={loading}
+              className="w-full sm:w-4/5 px-[30px] h-[44px] sm:h-[45px] bg-[#387ed1] rounded text-base sm:text-lg text-[#fff] font-medium hover:bg-[#2067b5] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Login
+              {loading ? "Logging in..." : "Login"}
             </button>
 
             <p className="text-xs text-[#9b9b9b] text-center mt-5">
@@ -146,7 +162,7 @@ function LoginPage() {
                 Sign up now
               </Link>
             </p>
-            
+
             <p
               style={{
                 marginTop: "12px",

@@ -26,7 +26,7 @@
 
 ## Tech Stack
 
-- **Frontend:** React, Vite, Tailwind CSS, Font Awesome icons
+- **Frontend:** React, Vite, Tailwind CSS, Axios, Font Awesome icons
 - **Dashboard:** React, Vite, Material UI, Axios
 - **Backend:** Node.js, Express, MongoDB Atlas, Mongoose, Passport (local strategy, stateless), JWT (`verifyToken`), `body-parser`, `cors`, `yahoo-finance2`
 - **Hosting:** Render (1 Web Service + 2 Static Sites)
