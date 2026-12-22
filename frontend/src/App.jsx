@@ -9,34 +9,34 @@ import SupportPage from "./landing_pages/support/SupportPage.jsx";
 import SignupPage from "./landing_pages/signup/SignupPage.jsx";
 import LoginPage from "./landing_pages/LoginPage.jsx";
 
-useEffect(() => {
-  let wakeupCount = 0;
-  let intervalId;
-
-  const backendWakeUp = async () => {
-    try {
-      await axios.get(`${API_URL}/health`);
-      clearInterval(intervalId);
-    } catch (err) {
-      // Ignore errors while the backend is waking up
-    }
-  };
-
-  backendWakeUp();
-
-  intervalId = setInterval(() => {
-    wakeupCount++;
-    if (wakeupCount >= 5) {
-      clearInterval(intervalId);
-      return;
-    }
-    backendWakeUp();
-  }, 5000);
-
-  return () => clearInterval(intervalId);
-}, []);
-
 function App() {
+  useEffect(() => {
+    let wakeupCount = 0;
+    let intervalId;
+
+    const backendWakeUp = async () => {
+      try {
+        await axios.get(`${API_URL}/health`);
+        clearInterval(intervalId);
+      } catch (err) {
+        // Ignore errors while the backend is waking up
+      }
+    };
+
+    backendWakeUp();
+
+    intervalId = setInterval(() => {
+      wakeupCount++;
+      if (wakeupCount >= 5) {
+        clearInterval(intervalId);
+        return;
+      }
+      backendWakeUp();
+    }, 5000);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
