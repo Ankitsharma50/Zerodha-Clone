@@ -55,7 +55,7 @@ const TopBar = ({ isWatchlistOpen, setIsWatchlistOpen }) => {
 
     getMarketIndices();
 
-    const intervalId = setInterval(getMarketIndices, 10000);
+    const intervalId = setInterval(getMarketIndices, 30000);
     return () => clearInterval(intervalId);
   }, []);
 

@@ -56,7 +56,7 @@ const Positions = () => {
     // set 10-sec auto-refresh
     const intervalId = setInterval(() => {
       fetchLivePositions();
-    }, 10000);
+    }, 30000);
 
     // Clean up the interval when the component unmounts or before re-running
     return () => clearInterval(intervalId);

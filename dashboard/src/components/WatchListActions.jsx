@@ -18,7 +18,7 @@ function WatchListActions({ stock }) {
       triggerRefresh();
     } catch (err) {
       console.error("Delete error", err);
-      toast.error(response.data.message || "Failed to remove stock"); 
+      toast.error(err.response?.data?.message || "Failed to remove stock"); 
     }
   };
 

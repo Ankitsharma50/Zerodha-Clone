@@ -79,7 +79,7 @@ const Summary = () => {
 
     const intervalId = setInterval(() => {
       fetchSummaryData();
-    }, 10000);
+    }, 30000);
 
     return () => clearInterval(intervalId);
   }, [refreshKey]);

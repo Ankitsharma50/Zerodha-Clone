@@ -4,13 +4,14 @@ import WatchListActions from "./WatchListActions.jsx";
 
 function WatchListItem({ stock }) {
   const [showWatchListActions, setShowWatchListActions] = useState(false);
+const canHover = () => window.matchMedia("(hover: hover)").matches;
 
   const handleMouseEnter = () => {
-    setShowWatchListActions(true);
+    if (canHover()) setShowWatchListActions(true);
   };
 
   const handleMouseExit = () => {
-    setShowWatchListActions(false);
+    if (canHover()) setShowWatchListActions(false);
   };
 
   const handleItemClick = (e) => {
@@ -21,7 +22,7 @@ function WatchListItem({ stock }) {
     ) {
       return;
     }
-    if (window.matchMedia("(hover: none)").matches) {
+    if (!canHover()) {
       setShowWatchListActions((prev) => !prev);
     }
   };
